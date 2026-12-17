@@ -2,23 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Nhật Ký Bé Yêu - Unicorn Baby Tracker</title>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Quicksand & Nunito -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -27,525 +18,358 @@
             baby: {
               bg: '#FFF5F8',
               card: '#FFE4EC',
-              soft: '#FFF0F5',
-              primary: '#FF8FAB',
+              soft: '#FFF0F4',
+              border: '#FFD1DF',
               highlight: '#FB6F92',
-              text: '#4A3B47',
-              muted: '#8A7284',
-              border: '#FFC2D1'
+              pink: '#FF8FAB',
+              text: '#4A2B36',
+              muted: '#9C7382'
             }
           },
           fontFamily: {
-            sans: ['Nunito', 'Quicksand', 'sans-serif'],
+            sans: ['Nunito', 'system-ui', 'sans-serif'],
             display: ['Quicksand', 'Nunito', 'sans-serif']
-          },
-          boxShadow: {
-            'soft': '0 8px 24px -4px rgba(251, 111, 146, 0.16)',
-            'card': '0 4px 16px -2px rgba(255, 143, 171, 0.14)'
           }
         }
       }
-    }
+    };
   </script>
-
   <style>
     body {
-      background-color: #FFF5F8;
-      color: #4A3B47;
-      font-family: 'Nunito', sans-serif;
-      background-image:
-        radial-gradient(circle at 12% 15%, rgba(255, 194, 209, 0.3) 0%, transparent 28%),
-        radial-gradient(circle at 88% 12%, rgba(255, 143, 171, 0.2) 0%, transparent 32%),
-        radial-gradient(circle at 82% 85%, rgba(255, 228, 236, 0.45) 0%, transparent 35%);
-      min-height: 100vh;
-      overflow-x: hidden;
+      background: linear-gradient(180deg, #FFF5F8 0%, #FFEBF1 100%);
+      color: #4A2B36;
       -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
     }
-
-    @media (max-width: 767px) {
+    @media (max-width: 640px) {
       input, select, textarea { font-size: 16px !important; }
     }
-
+    .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
-    .body-pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
-
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(10px);
-      border: 1.5px solid #FFE4EC;
+    .unicorn-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #FFD1DF;
+      box-shadow: 0 8px 24px -8px rgba(251, 111, 146, 0.16);
     }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, #FF8FAB 0%, #FB6F92 100%);
-      color: white;
-      box-shadow: 0 4px 12px rgba(251, 111, 146, 0.35);
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
     }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    .unicorn-float { animation: floatSlow 3.5s ease-in-out infinite; }
-
     @keyframes pulseRing {
-      0% { transform: scale(0.96); opacity: 0.85; }
-      75% { transform: scale(1.1); opacity: 0; }
-      100% { transform: scale(1.1); opacity: 0; }
-    }
-    .pulse-active::before {
-      content: '';
-      position: absolute;
-      inset: -6px;
-      border-radius: 9999px;
-      border: 3px solid #FB6F92;
-      animation: pulseRing 1.9s infinite;
-      pointer-events: none;
-    }
-
-    .big-circle-btn {
-      width: 12rem;
-      height: 12rem;
-      border-radius: 9999px;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
-      position: relative;
-    }
-    .big-circle-btn:active { transform: scale(0.93); }
-    .circle-blue {
-      background: linear-gradient(145deg, #38BDF8 0%, #0EA5E9 100%);
-      box-shadow: 0 14px 30px -6px rgba(14, 165, 233, 0.45), inset 0 4px 10px rgba(255, 255, 255, 0.35);
-    }
-    .circle-pink {
-      background: linear-gradient(145deg, #FF8FAB 0%, #FB6F92 100%);
-      box-shadow: 0 14px 30px -6px rgba(251, 111, 146, 0.5), inset 0 4px 10px rgba(255, 255, 255, 0.35);
+      0% { box-shadow: 0 0 0 0 rgba(251, 111, 146, 0.45); }
+      70% { box-shadow: 0 0 0 18px rgba(251, 111, 146, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 111, 146, 0); }
     }
   </style>
 </head>
-<body class="body-pb-safe md:pb-10">
+<body class="font-sans antialiased pb-24 md:pb-10">
 
-  <!-- Inline SVG Chibi Unicorn Definitions -->
-  <svg width="0" height="0" class="hidden" aria-hidden="true">
-    <defs>
-      <g id="unicorn-head">
-        <path d="M16 20 L18 15 L20 20 L25 22 L20 24 L18 29 L16 24 L11 22 Z" fill="#FFD166"/>
-        <circle cx="84" cy="24" r="2.5" fill="#FF8FAB"/>
-        <path d="M30 34 C24 20, 32 14, 40 27 Z" fill="#FFFFFF" stroke="#FF8FAB" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M32 31 C29 23, 33 19, 37 26 Z" fill="#FFC2D1"/>
-        <path d="M70 34 C76 20, 68 14, 60 27 Z" fill="#FFFFFF" stroke="#FF8FAB" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M68 31 C71 23, 67 19, 63 26 Z" fill="#FFC2D1"/>
-        <path d="M44 26 L50 6 L56 26 Z" fill="#FFE066" stroke="#F4A261" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M36 27 C25 28, 20 39, 25 48 C22 54, 26 62, 33 61" fill="#FF8FAB" stroke="#FB6F92" stroke-width="2"/>
-        <path d="M42 25 C47 20, 56 21, 59 27 C54 31, 46 31, 42 25 Z" fill="#FFC2D1" stroke="#FB6F92" stroke-width="1.8"/>
-        <rect x="28" y="27" width="44" height="44" rx="22" fill="#FFFFFF" stroke="#FF8FAB" stroke-width="2.5"/>
-        <ellipse cx="50" cy="59" rx="15" ry="10" fill="#FFE4EC"/>
-        <circle cx="39" cy="46" r="4.2" fill="#4A3B47"/>
-        <circle cx="37.6" cy="44.5" r="1.5" fill="#FFFFFF"/>
-        <circle cx="61" cy="46" r="4.2" fill="#4A3B47"/>
-        <circle cx="59.6" cy="44.5" r="1.5" fill="#FFFFFF"/>
-        <ellipse cx="33" cy="53" rx="4.5" ry="2.6" fill="#FF8FAB" opacity="0.65"/>
-        <ellipse cx="67" cy="53" rx="4.5" ry="2.6" fill="#FF8FAB" opacity="0.65"/>
-        <path d="M46 59 Q50 63 54 59" fill="none" stroke="#FB6F92" stroke-width="2.2" stroke-linecap="round"/>
-      </g>
-    </defs>
-  </svg>
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-3 inset-x-3 sm:inset-x-auto sm:right-4 sm:top-4 z-50 flex flex-col gap-2 sm:max-w-xs pointer-events-none"></div>
-
-  <!-- Header -->
-  <header class="sticky top-0 z-30 glass-panel border-b border-baby-border shadow-card">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-white to-baby-card border-2 border-baby-border flex items-center justify-center shadow-sm unicorn-float shrink-0">
-          <svg viewBox="0 0 100 95" class="w-8 h-8 sm:w-10 sm:h-10"><use href="#unicorn-head"/></svg>
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-baby-border">
+    <div class="max-w-4xl mx-auto px-3.5 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="openModal('modal-profile')">
+        <div class="w-10 h-10 rounded-2xl bg-baby-card border border-baby-border flex items-center justify-center shrink-0">
+          <!-- Mini Chibi Unicorn SVG -->
+          <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none">
+            <path d="M29 18L32 5L35 18Z" fill="#FFD166" stroke="#E0A800" stroke-width="1.5"/>
+            <path d="M18 24C14 14 22 14 24 22" fill="#FFF" stroke="#FF8FAB" stroke-width="2"/>
+            <path d="M46 24C50 14 42 14 40 22" fill="#FFF" stroke="#FF8FAB" stroke-width="2"/>
+            <circle cx="32" cy="36" r="18" fill="#FFFFFF" stroke="#FF8FAB" stroke-width="2.5"/>
+            <path d="M19 26C22 19 30 18 32 23C34 18 42 19 45 26C41 24 36 25 32 28C28 25 23 24 19 26Z" fill="#FF8FAB"/>
+            <circle cx="25" cy="36" r="2.5" fill="#4A2B36"/>
+            <circle cx="39" cy="36" r="2.5" fill="#4A2B36"/>
+            <ellipse cx="21" cy="40" rx="3" ry="1.8" fill="#FFB3C6"/>
+            <ellipse cx="43" cy="40" rx="3" ry="1.8" fill="#FFB3C6"/>
+            <path d="M28 42C30 44.5 34 44.5 36 42" stroke="#4A2B36" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 id="header-baby-name" class="font-display font-bold text-base sm:text-xl text-baby-text truncate">Bé Bông Yêu</h1>
-            <button onclick="openProfileModal()" class="p-1.5 rounded-full bg-baby-card text-baby-highlight hover:bg-baby-primary hover:text-white transition shrink-0" title="Chỉnh sửa hồ sơ bé">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-          <p id="header-age-badge" class="text-[11px] sm:text-xs font-bold text-baby-highlight truncate">✨ Tuần tuổi thứ 1</p>
+          <div id="header-baby-name" class="font-display font-extrabold text-base text-baby-text leading-tight truncate">Bé Dưa Hấu</div>
+          <div id="header-age-badge" class="text-[11px] font-bold text-baby-highlight truncate">✨ Tuần tuổi thứ 1</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openSyncModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-baby-soft border border-baby-border text-xs font-bold text-baby-text hover:bg-baby-card transition">
-          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="sync-label" class="hidden sm:inline">Đồng bộ Bố & Mẹ</span>
-          <i data-lucide="heart-handshake" class="w-4 h-4 text-baby-highlight"></i>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openModal('sync-modal')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-baby-soft border border-baby-border text-xs font-extrabold text-baby-text">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="sync-label" class="hidden sm:inline">Lưu trên máy</span>
+          <span class="sm:hidden">Đồng bộ</span>
         </button>
-        <button onclick="openProfileModal()" class="p-2 rounded-full bg-baby-card text-baby-highlight hover:bg-baby-primary hover:text-white transition" title="Cài đặt">
+        <button onclick="openModal('modal-profile')" class="p-2 rounded-full bg-baby-soft border border-baby-border text-baby-highlight" title="Hồ sơ bé">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
 
-    <!-- Desktop Tabs -->
-    <nav class="hidden md:flex max-w-5xl mx-auto px-4 pb-2.5 gap-2">
-      <button onclick="switchTab('feeding')" data-tab="feeding" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition">
-        <i data-lucide="milk" class="w-4 h-4"></i> Cữ Sữa Bé
-      </button>
-      <button onclick="switchTab('pumping')" data-tab="pumping" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold text-baby-text hover:bg-baby-card transition">
-        <i data-lucide="droplets" class="w-4 h-4"></i> Mẹ Hút Sữa
-      </button>
-      <button onclick="switchTab('weight')" data-tab="weight" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold text-baby-text hover:bg-baby-card transition">
-        <i data-lucide="scale" class="w-4 h-4"></i> Cân Nặng Bé
-      </button>
-      <button onclick="switchTab('charts')" data-tab="charts" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold text-baby-text hover:bg-baby-card transition">
-        <i data-lucide="line-chart" class="w-4 h-4"></i> Biểu Đồ Phân Tích
-      </button>
-      <button onclick="switchTab('stats')" data-tab="stats" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold text-baby-text hover:bg-baby-card transition">
-        <i data-lucide="clipboard-check" class="w-4 h-4"></i> Thống Kê Tuần/Tháng
-      </button>
+    <!-- Desktop Nav Tabs -->
+    <nav class="hidden md:flex max-w-4xl mx-auto px-5 pb-2.5 gap-2">
+      <button onclick="switchTab('feeding')" data-tab="feeding" class="nav-tab px-4 py-1.5 rounded-full text-sm font-extrabold transition">🍼 Cữ Sữa Bé</button>
+      <button onclick="switchTab('pump')" data-tab="pump" class="nav-tab px-4 py-1.5 rounded-full text-sm font-extrabold transition">💧 Mẹ Hút Sữa</button>
+      <button onclick="switchTab('weight')" data-tab="weight" class="nav-tab px-4 py-1.5 rounded-full text-sm font-extrabold transition">⚖️ Cân Nặng</button>
+      <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-tab px-4 py-1.5 rounded-full text-sm font-extrabold transition">📊 Biểu Đồ</button>
+      <button onclick="switchTab('stats')" data-tab="stats" class="nav-tab px-4 py-1.5 rounded-full text-sm font-extrabold transition">✅ Thống Kê</button>
     </nav>
   </header>
 
-  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3.5 sm:pt-5 space-y-4 sm:space-y-5">
+  <main class="max-w-4xl mx-auto px-3.5 sm:px-5 pt-4 space-y-4">
 
-    <!-- Hero Summary Card (Số liệu Hiện tại / Hôm qua) -->
-    <section class="rounded-3xl bg-gradient-to-r from-[#FFE4EC] via-[#FFF0F5] to-[#FFE4EC] border-2 border-baby-border p-3.5 sm:p-5 shadow-soft">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3.5">
-        <div class="flex items-center gap-3 w-full sm:w-auto">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-baby-border flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 100 95" class="w-12 h-12 sm:w-14 sm:h-14"><use href="#unicorn-head"/></svg>
-          </div>
-          <div class="min-w-0">
-            <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-baby-highlight text-[10px] sm:text-xs font-extrabold mb-0.5">
-              🦄 Hành Trình Khôn Lớn
-            </div>
-            <h2 id="hero-week-title" class="font-display font-extrabold text-lg sm:text-2xl text-baby-text leading-tight">Tuần tuổi thứ 1</h2>
-            <p id="hero-dob-subtitle" class="text-[11px] sm:text-xs text-baby-muted font-semibold">Ngày sinh: --/--/----</p>
-          </div>
+    <!-- HERO SUMMARY CARD -->
+    <section class="unicorn-card rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-white via-[#FFF7FA] to-[#FFE8EF]">
+      <div class="flex items-center gap-3.5 mb-4">
+        <div class="w-14 h-14 rounded-2xl bg-white border-2 border-baby-border flex items-center justify-center shadow-sm shrink-0">
+          <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none">
+            <path d="M29 18L32 4L35 18Z" fill="#FFD166" stroke="#E0A800" stroke-width="1.5"/>
+            <path d="M18 24C14 14 22 14 24 22" fill="#FFF" stroke="#FF8FAB" stroke-width="2"/>
+            <path d="M46 24C50 14 42 14 40 22" fill="#FFF" stroke="#FF8FAB" stroke-width="2"/>
+            <circle cx="32" cy="36" r="18" fill="#FFFFFF" stroke="#FF8FAB" stroke-width="2.5"/>
+            <path d="M19 26C22 19 30 18 32 23C34 18 42 19 45 26C41 24 36 25 32 28C28 25 23 24 19 26Z" fill="#FF8FAB"/>
+            <circle cx="25" cy="36" r="2.5" fill="#4A2B36"/>
+            <circle cx="39" cy="36" r="2.5" fill="#4A2B36"/>
+            <ellipse cx="21" cy="40" rx="3" ry="1.8" fill="#FFB3C6"/>
+            <ellipse cx="43" cy="40" rx="3" ry="1.8" fill="#FFB3C6"/>
+            <path d="M28 42C30 44.5 34 44.5 36 42" stroke="#4A2B36" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </div>
+        <div class="min-w-0">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-[11px] font-extrabold text-baby-highlight border border-baby-border mb-1">🦄 Hành Trình Khôn Lớn</span>
+          <h1 id="hero-week-title" class="font-display font-extrabold text-xl sm:text-2xl text-baby-text leading-tight">Tuần tuổi thứ 1</h1>
+          <p id="hero-dob-subtitle" class="text-xs font-semibold text-baby-muted">Ngày sinh: --/--/----</p>
+        </div>
+      </div>
 
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full sm:w-auto">
-          <div class="bg-white/95 rounded-2xl px-2 sm:px-3 py-2 text-center border border-baby-border/70">
-            <div class="text-[10px] sm:text-[11px] font-bold text-baby-muted">Sữa bé / HQ</div>
-            <div id="kpi-today-milk" class="font-display font-extrabold text-base sm:text-lg text-baby-highlight mt-0.5">0 <span class="text-[11px] font-semibold text-gray-400">/ 0 ml</span></div>
-          </div>
-          <div class="bg-white/95 rounded-2xl px-2 sm:px-3 py-2 text-center border border-baby-border/70">
-            <div class="text-[10px] sm:text-[11px] font-bold text-baby-muted">Số cữ / HQ</div>
-            <div id="kpi-today-feeds" class="font-display font-extrabold text-base sm:text-lg text-baby-text mt-0.5">0 <span class="text-[11px] font-semibold text-gray-400">/ 0 cữ</span></div>
-          </div>
-          <div class="bg-white/95 rounded-2xl px-2 sm:px-3 py-2 text-center border border-baby-border/70">
-            <div class="text-[10px] sm:text-[11px] font-bold text-baby-muted">Mẹ hút / HQ</div>
-            <div id="kpi-today-pump" class="font-display font-extrabold text-base sm:text-lg text-sky-500 mt-0.5">0 <span class="text-[11px] font-semibold text-gray-400">/ 0 ml</span></div>
-          </div>
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        <div class="bg-white/90 rounded-2xl p-2.5 sm:p-3 text-center border border-baby-border">
+          <div class="text-[11px] font-bold text-baby-muted mb-0.5">Sữa bé / HQ</div>
+          <div id="kpi-milk" class="font-display font-extrabold text-base sm:text-lg text-baby-highlight">0</div>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-2.5 sm:p-3 text-center border border-baby-border">
+          <div class="text-[11px] font-bold text-baby-muted mb-0.5">Số cữ / HQ</div>
+          <div id="kpi-feeds" class="font-display font-extrabold text-base sm:text-lg text-baby-text">0</div>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-2.5 sm:p-3 text-center border border-baby-border">
+          <div class="text-[11px] font-bold text-baby-muted mb-0.5">Mẹ hút / HQ</div>
+          <div id="kpi-pump" class="font-display font-extrabold text-base sm:text-lg text-sky-500">0</div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- TAB 1: CỮ SỮA BÉ (NÚT TRÒN ĐƠN GIẢN)  -->
-    <!-- ===================================== -->
-    <div id="view-feeding" class="space-y-4">
-      <div class="glass-panel rounded-3xl p-5 shadow-card flex flex-col items-center text-center">
-        <div class="w-full flex items-center justify-between mb-2">
-          <div class="flex items-center gap-2 text-left">
-            <span class="w-8 h-8 rounded-xl bg-baby-card text-baby-highlight flex items-center justify-center shrink-0">
-              <i data-lucide="baby" class="w-5 h-5"></i>
-            </span>
-            <div>
-              <h3 class="font-display font-extrabold text-base text-baby-text">Ghi Nhận Cữ Sữa</h3>
-              <p id="feed-subtitle" class="text-[11px] font-semibold text-baby-muted">Chạm nút tròn xanh để bắt đầu cữ bú mới</p>
-            </div>
-          </div>
-          <button type="button" onclick="openModal('modal-quick-feed')" class="px-3 py-1.5 rounded-full bg-baby-soft border border-baby-border text-[11px] font-extrabold text-baby-highlight hover:bg-baby-card transition">
-            + Nhập bù
-          </button>
+    <!-- TAB 1: CỮ SỮA BÉ -->
+    <section id="tab-feeding" class="tab-panel space-y-4">
+      <div class="unicorn-card rounded-3xl p-5 text-center space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display font-extrabold text-base text-baby-text flex items-center gap-1.5">🍼 Ghi Nhận Cữ Sữa</h2>
+          <button onclick="openModal('modal-quick-feed')" class="px-3 py-1 rounded-full bg-baby-soft border border-baby-border text-xs font-extrabold text-baby-highlight">+ Nhập bù</button>
         </div>
 
-        <button id="feed-circle-btn" onclick="handleFeedCircleClick()" class="big-circle-btn circle-blue text-white flex flex-col items-center justify-center gap-1 my-4 select-none">
-          <i id="feed-circle-icon" data-lucide="milk" class="w-10 h-10"></i>
-          <span id="feed-circle-label" class="font-display font-extrabold text-lg">Bắt đầu bú</span>
-          <span id="feed-circle-timer" class="hidden font-mono font-extrabold text-2xl bg-white/20 px-3 py-0.5 rounded-xl mt-0.5">00:00</span>
-          <span id="feed-circle-meta" class="hidden text-[11px] font-bold text-white/95 mt-0.5"></span>
-        </button>
-
-        <div class="px-3.5 py-1.5 rounded-full bg-sky-50 text-sky-600 border border-sky-200 text-xs font-bold">
-          💡 Lần 1: Nhập sữa & người cho ăn • Lần 2: Nhập sữa còn dư
+        <div class="flex flex-col items-center py-2">
+          <button id="btn-baby-feed-circle" onclick="handleBabyFeedCircleClick()"
+            class="w-44 h-44 rounded-full bg-gradient-to-br from-sky-400 to-sky-500 text-white shadow-xl shadow-sky-200 flex flex-col items-center justify-center transition-all duration-300 active:scale-95 select-none">
+            <i id="feed-circle-icon" data-lucide="baby" class="w-10 h-10 mb-1"></i>
+            <span id="feed-circle-title" class="font-display font-extrabold text-lg leading-tight">BẮT ĐẦU</span>
+            <span id="feed-circle-sub" class="text-xs font-bold opacity-90 mt-0.5">Chạm để cho bú</span>
+            <span id="feed-circle-timer" class="hidden font-mono font-extrabold text-2xl mt-1 tracking-wider">00:00</span>
+          </button>
+          <p id="feed-circle-hint" class="text-xs font-semibold text-baby-muted mt-3">Nút xanh: bắt đầu cữ • Nút hồng: đang bú (bấm để kết thúc)</p>
         </div>
       </div>
 
-      <!-- Lịch sử cữ sữa -->
-      <div class="glass-panel rounded-3xl p-4 sm:p-5 shadow-card">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-          <h3 class="font-display font-extrabold text-base text-baby-text flex items-center gap-2">
-            <i data-lucide="history" class="w-4 h-4 text-baby-highlight"></i> Nhật Ký Cữ Sữa Gần Đây
-          </h3>
-          <div class="flex items-center gap-2">
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h3 class="font-display font-extrabold text-base text-baby-text flex items-center gap-1.5">🕒 Nhật Ký Cữ Sữa Gần Đây</h3>
+          <div class="flex items-center gap-1.5">
             <input type="date" id="feeding-filter-date" onchange="renderFeedingList()" class="px-2.5 py-1.5 rounded-xl bg-baby-soft border border-baby-border text-xs font-bold text-baby-text" />
-            <button onclick="document.getElementById('feeding-filter-date').value=''; renderFeedingList()" class="px-2.5 py-1.5 rounded-xl bg-baby-card text-baby-highlight text-xs font-bold">Tất cả</button>
+            <button onclick="document.getElementById('feeding-filter-date').value=''; renderFeedingList();" class="px-2.5 py-1.5 rounded-xl bg-baby-card text-baby-highlight text-xs font-extrabold">Tất cả</button>
           </div>
         </div>
         <div id="feeding-list" class="space-y-2.5"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- ===================================== -->
-    <!-- TAB 2: MẸ HÚT SỮA (NÚT TRÒN ĐƠN GIẢN) -->
-    <!-- ===================================== -->
-    <div id="view-pumping" class="hidden space-y-4">
-      <div class="glass-panel rounded-3xl p-5 shadow-card flex flex-col items-center text-center">
-        <div class="w-full flex items-center justify-between mb-2">
-          <div class="flex items-center gap-2 text-left">
-            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-500 flex items-center justify-center shrink-0">
-              <i data-lucide="droplets" class="w-5 h-5"></i>
-            </span>
-            <div>
-              <h3 class="font-display font-extrabold text-base text-baby-text">Mẹ Hút Sữa</h3>
-              <p id="pump-subtitle" class="text-[11px] font-semibold text-baby-muted">Chạm nút tròn xanh để bắt đầu tính giờ hút</p>
-            </div>
-          </div>
-          <div id="pump-top-badge" class="px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs font-extrabold text-sky-600">
-            0 <span class="text-[10px] font-semibold text-gray-400">/ 0 ml</span>
-          </div>
+    <!-- TAB 2: MẸ HÚT SỮA -->
+    <section id="tab-pump" class="tab-panel hidden space-y-4">
+      <div class="unicorn-card rounded-3xl p-5 text-center space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display font-extrabold text-base text-baby-text">💧 Mẹ Hút Sữa</h2>
+          <div id="pump-today-summary" class="text-xs font-extrabold text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">0 / 0 ml</div>
         </div>
 
-        <button id="pump-circle-btn" onclick="handlePumpCircleClick()" class="big-circle-btn circle-blue text-white flex flex-col items-center justify-center gap-1 my-4 select-none">
-          <i id="pump-circle-icon" data-lucide="droplets" class="w-10 h-10"></i>
-          <span id="pump-circle-label" class="font-display font-extrabold text-lg">Bắt đầu hút</span>
-          <span id="pump-circle-timer" class="hidden font-mono font-extrabold text-2xl bg-white/20 px-3 py-0.5 rounded-xl mt-0.5">00:00</span>
-          <span id="pump-circle-meta" class="hidden text-[11px] font-bold text-white/95 mt-0.5">Chạm để kết thúc</span>
-        </button>
-
-        <div class="px-3.5 py-1.5 rounded-full bg-sky-50 text-sky-600 border border-sky-200 text-xs font-bold">
-          ✨ Khi bấm dừng sẽ hiện ô nhập số ml sữa mẹ hút được
+        <div class="flex flex-col items-center py-2">
+          <button id="btn-mom-pump-circle" onclick="handleMomPumpCircleClick()"
+            class="w-44 h-44 rounded-full bg-gradient-to-br from-sky-400 to-sky-500 text-white shadow-xl shadow-sky-200 flex flex-col items-center justify-center transition-all duration-300 active:scale-95 select-none">
+            <i id="pump-circle-icon" data-lucide="droplets" class="w-10 h-10 mb-1"></i>
+            <span id="pump-circle-title" class="font-display font-extrabold text-lg leading-tight">HÚT SỮA</span>
+            <span id="pump-circle-sub" class="text-xs font-bold opacity-90 mt-0.5">Chạm để bắt đầu</span>
+            <span id="pump-circle-timer" class="hidden font-mono font-extrabold text-2xl mt-1 tracking-wider">00:00</span>
+          </button>
+          <p class="text-xs font-semibold text-baby-muted mt-3">Bấm nút xanh để bấm giờ • Bấm nút hồng để lưu số ml hút được</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="glass-panel rounded-2xl p-3 text-center">
-          <div class="text-[10px] sm:text-xs font-bold text-baby-muted">Tổng hút / HQ</div>
-          <div id="pump-stat-total" class="font-display font-extrabold text-base sm:text-lg text-sky-500 mt-0.5">0 <span class="text-[11px] text-gray-400">/ 0 ml</span></div>
-        </div>
-        <div class="glass-panel rounded-2xl p-3 text-center">
-          <div class="text-[10px] sm:text-xs font-bold text-baby-muted">Số lần / HQ</div>
-          <div id="pump-stat-count" class="font-display font-extrabold text-base sm:text-lg text-baby-text mt-0.5">0 <span class="text-[11px] text-gray-400">/ 0 lần</span></div>
-        </div>
-        <div class="glass-panel rounded-2xl p-3 text-center">
-          <div class="text-[10px] sm:text-xs font-bold text-baby-muted">TB lần / HQ</div>
-          <div id="pump-stat-avg" class="font-display font-extrabold text-base sm:text-lg text-baby-highlight mt-0.5">0 <span class="text-[11px] text-gray-400">/ 0 ml</span></div>
-        </div>
-      </div>
-
-      <div class="glass-panel rounded-3xl p-4 sm:p-5 shadow-card">
-        <h3 class="font-display font-extrabold text-base text-baby-text mb-3">Lịch Sử Hút Sữa Của Mẹ</h3>
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <h3 class="font-display font-extrabold text-base text-baby-text">📋 Lịch Sử Hút Sữa</h3>
         <div id="pump-list" class="space-y-2.5"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- ===================================== -->
-    <!-- TAB 3: CÂN NẶNG BÉ                    -->
-    <!-- ===================================== -->
-    <div id="view-weight" class="hidden space-y-4">
-      <div class="glass-panel rounded-3xl p-4 sm:p-5 shadow-card">
-        <h3 class="font-display font-extrabold text-base text-baby-text mb-3 flex items-center gap-2">
-          <i data-lucide="scale" class="w-4 h-4 text-baby-highlight"></i> Cập Nhật Cân Nặng
-        </h3>
-        <form onsubmit="addWeightEntry(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-          <div>
-            <label class="block text-xs font-extrabold text-baby-muted mb-1">Cân nặng (kg) *</label>
-            <input type="number" id="w-kg" step="0.01" min="0.5" max="30" placeholder="VD: 4.15" required class="w-full px-3.5 py-2.5 rounded-2xl bg-white border-2 border-baby-border font-extrabold text-baby-text" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold text-baby-muted mb-1">Ngày cân *</label>
-            <input type="date" id="w-date" required class="w-full px-3 py-2.5 rounded-2xl bg-white border-2 border-baby-border font-bold text-sm text-baby-text" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold text-baby-muted mb-1">Ghi chú</label>
-            <input type="text" id="w-note" placeholder="VD: Khám định kỳ..." class="w-full px-3.5 py-2.5 rounded-2xl bg-white border-2 border-baby-border font-semibold text-sm text-baby-text" />
-          </div>
-          <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white font-extrabold text-sm shadow-soft">
-            + Lưu Cân Nặng
-          </button>
+    <!-- TAB 3: CÂN NẶNG -->
+    <section id="tab-weight" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="unicorn-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-bold text-baby-muted">Lúc sinh</div>
+          <div id="w-birth-val" class="font-display font-extrabold text-lg text-baby-text">0.00 kg</div>
+        </div>
+        <div class="unicorn-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-bold text-baby-muted">Hiện tại</div>
+          <div id="w-curr-val" class="font-display font-extrabold text-lg text-baby-highlight">0.00 kg</div>
+        </div>
+        <div class="unicorn-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-bold text-baby-muted">Tăng thêm</div>
+          <div id="w-gain-val" class="font-display font-extrabold text-lg text-emerald-600">+0 g</div>
+        </div>
+      </div>
+
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5">
+        <h2 class="font-display font-extrabold text-base text-baby-text mb-3">⚖️ Ghi Nhận Cân Nặng Mới</h2>
+        <form onsubmit="addWeight(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input type="number" id="in-w-kg" step="0.01" min="0.5" max="30" required placeholder="VD: 4.25 (kg)" class="px-3.5 py-2.5 rounded-2xl bg-baby-soft border border-baby-border font-extrabold" />
+          <input type="date" id="in-w-date" required class="px-3.5 py-2.5 rounded-2xl bg-baby-soft border border-baby-border font-bold" />
+          <input type="text" id="in-w-note" placeholder="Ghi chú (tùy chọn)" class="px-3.5 py-2.5 rounded-2xl bg-baby-soft border border-baby-border font-semibold" />
+          <button type="submit" class="sm:col-span-3 py-3 rounded-2xl bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white font-extrabold text-sm shadow-md">Lưu Cân Nặng</button>
         </form>
       </div>
 
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="glass-panel rounded-2xl p-3 text-center">
-          <div class="text-[10px] sm:text-xs font-bold text-baby-muted">Lúc sinh</div>
-          <div id="w-birth-val" class="font-display font-extrabold text-base sm:text-lg text-baby-text mt-0.5">-- kg</div>
-        </div>
-        <div class="glass-panel rounded-2xl p-3 text-center">
-          <div class="text-[10px] sm:text-xs font-bold text-baby-muted">Hiện tại</div>
-          <div id="w-curr-val" class="font-display font-extrabold text-base sm:text-lg text-baby-highlight mt-0.5">-- kg</div>
-        </div>
-        <div class="glass-panel rounded-2xl p-3 text-center">
-          <div class="text-[10px] sm:text-xs font-bold text-baby-muted">Tăng thêm</div>
-          <div id="w-gain-val" class="font-display font-extrabold text-base sm:text-lg text-emerald-600 mt-0.5">+0 g</div>
-        </div>
-      </div>
-
-      <div class="glass-panel rounded-3xl p-4 sm:p-5 shadow-card">
-        <h3 class="font-display font-extrabold text-base text-baby-text mb-3">Lịch Sử Cân Nặng</h3>
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+        <h3 class="font-display font-extrabold text-base text-baby-text">📈 Lịch Sử Cân Nặng</h3>
         <div id="weight-list" class="space-y-2.5"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- ===================================== -->
-    <!-- TAB 4: BIỂU ĐỒ PHÂN TÍCH ĐA CHỈ SỐ    -->
-    <!-- ===================================== -->
-    <div id="view-charts" class="hidden space-y-4">
-      <div class="glass-panel rounded-3xl p-4 sm:p-5 shadow-card space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="font-display font-extrabold text-base sm:text-lg text-baby-text">Biểu Đồ Tăng Trưởng & Dinh Dưỡng</h3>
-            <p class="text-[11px] font-semibold text-baby-muted">Đường nét đứt mờ cùng màu là số liệu của kỳ trước tương ứng</p>
-          </div>
-          <span id="chart-range-badge" class="self-start sm:self-auto px-3 py-1 rounded-full bg-baby-soft border border-baby-border text-[11px] font-extrabold text-baby-highlight">
-            1 tuần (so với tuần trước)
-          </span>
+    <!-- TAB 4: BIỂU ĐỒ & BẢNG SỐ LIỆU -->
+    <section id="tab-analytics" class="tab-panel hidden space-y-4">
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="font-display font-extrabold text-base text-baby-text">📊 Biểu Đồ Phân Tích</h2>
+          <label class="flex items-center gap-1.5 text-xs font-bold text-baby-muted cursor-pointer">
+            <input type="checkbox" id="chk-compare-prev" checked onchange="renderChart()" class="accent-[#FB6F92] w-4 h-4 rounded" />
+            Đường mờ so sánh kỳ trước
+          </label>
         </div>
 
-        <!-- Range Filters -->
-        <div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-baby-soft border border-baby-border overflow-x-auto no-scrollbar whitespace-nowrap">
-          <button onclick="setChartRange('1d')" data-range="1d" class="chart-range-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-baby-muted">1 ngày</button>
-          <button onclick="setChartRange('7d')" data-range="7d" class="chart-range-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-baby-primary text-white">1 tuần</button>
-          <button onclick="setChartRange('14d')" data-range="14d" class="chart-range-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-baby-muted">2 tuần</button>
-          <button onclick="setChartRange('1m')" data-range="1m" class="chart-range-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-baby-muted">1 tháng</button>
-          <button onclick="setChartRange('3m')" data-range="3m" class="chart-range-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-baby-muted">3 tháng</button>
-          <button onclick="setChartRange('6m')" data-range="6m" class="chart-range-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-baby-muted">6 tháng</button>
-          <button onclick="setChartRange('1y')" data-range="1y" class="chart-range-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-baby-muted">1 năm</button>
-          <button onclick="setChartRange('week')" data-range="week" class="chart-range-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-baby-muted">🦄 Tuần Tuổi</button>
+        <!-- Time Range Filter -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setChartRange(1)" data-range="1" class="range-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold">1 ngày</button>
+          <button onclick="setChartRange(7)" data-range="7" class="range-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold">7 ngày</button>
+          <button onclick="setChartRange(14)" data-range="14" class="range-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold">14 ngày</button>
+          <button onclick="setChartRange(30)" data-range="30" class="range-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold">1 tháng</button>
+          <button onclick="setChartRange(90)" data-range="90" class="range-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold">3 tháng</button>
+          <button onclick="setChartRange(180)" data-range="180" class="range-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold">6 tháng</button>
+          <button onclick="setChartRange(365)" data-range="365" class="range-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold">1 năm</button>
         </div>
 
         <!-- Metric Checkboxes -->
-        <div class="bg-baby-soft/80 rounded-2xl p-3 border border-baby-border space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-baby-muted">Tích chọn chỉ số hiển thị:</span>
-            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-baby-muted cursor-pointer">
-              <input type="checkbox" id="chk-compare-prev" checked onchange="renderGrowthChart()" class="accent-[#FB6F92] w-3.5 h-3.5" />
-              Hiện đường mờ kỳ trước
-            </label>
-          </div>
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-            <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-baby-border cursor-pointer text-xs font-extrabold">
-              <input type="checkbox" id="chk-milk" checked onchange="renderGrowthChart()" class="accent-[#FB6F92] w-4 h-4" />
-              <span class="w-2.5 h-2.5 rounded-full bg-[#FB6F92]"></span> Sữa bé (ml)
-            </label>
-            <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-baby-border cursor-pointer text-xs font-extrabold">
-              <input type="checkbox" id="chk-pump" onchange="renderGrowthChart()" class="accent-[#0EA5E9] w-4 h-4" />
-              <span class="w-2.5 h-2.5 rounded-full bg-[#0EA5E9]"></span> Mẹ hút (ml)
-            </label>
-            <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-baby-border cursor-pointer text-xs font-extrabold">
-              <input type="checkbox" id="chk-weight" checked onchange="renderGrowthChart()" class="accent-[#8B5CF6] w-4 h-4" />
-              <span class="w-2.5 h-2.5 rounded-full bg-[#8B5CF6]"></span> Cân nặng (kg)
-            </label>
-            <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-baby-border cursor-pointer text-xs font-extrabold">
-              <input type="checkbox" id="chk-feeds" onchange="renderGrowthChart()" class="accent-[#F59E0B] w-4 h-4" />
-              <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span> Số cữ/ngày
-            </label>
-          </div>
+        <div class="flex flex-wrap gap-2 text-xs font-bold">
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-[#FB6F92] border border-rose-200 cursor-pointer">
+            <input type="checkbox" id="chk-milk" checked onchange="renderChart()" class="accent-[#FB6F92]" /> Sữa bé (ml)
+          </label>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-600 border border-sky-200 cursor-pointer">
+            <input type="checkbox" id="chk-pump" checked onchange="renderChart()" class="accent-sky-500" /> Mẹ hút (ml)
+          </label>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-600 border border-purple-200 cursor-pointer">
+            <input type="checkbox" id="chk-feeds" onchange="renderChart()" class="accent-purple-500" /> Số cữ
+          </label>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 cursor-pointer">
+            <input type="checkbox" id="chk-weight" onchange="renderChart()" class="accent-emerald-500" /> Cân nặng (kg)
+          </label>
         </div>
 
-        <div class="relative w-full h-64 sm:h-96 bg-white rounded-2xl p-2 sm:p-3 border border-baby-border">
-          <canvas id="growthChartCanvas"></canvas>
-        </div>
-
-        <div>
-          <h4 class="font-display font-extrabold text-sm text-baby-text mb-2">Bảng Số Liệu Chi Tiết</h4>
-          <div class="overflow-x-auto max-h-72 rounded-2xl border border-baby-border">
-            <table class="w-full text-left border-collapse bg-white text-[11px] sm:text-sm">
-              <thead class="sticky top-0 bg-baby-card text-baby-text font-extrabold">
-                <tr>
-                  <th class="py-2 px-2.5">Ngày</th>
-                  <th class="py-2 px-2.5">Cân nặng</th>
-                  <th class="py-2 px-2.5">Sữa bé</th>
-                  <th class="py-2 px-2.5">Mẹ hút</th>
-                  <th class="py-2 px-2.5">Số cữ</th>
-                </tr>
-              </thead>
-              <tbody id="analytics-tbody" class="divide-y divide-baby-card font-semibold"></tbody>
-            </table>
-          </div>
+        <div class="h-64 sm:h-72 relative">
+          <canvas id="growthChart"></canvas>
         </div>
       </div>
-    </div>
 
-    <!-- ===================================== -->
-    <!-- TAB 5: THỐNG KÊ TUẦN / THÁNG XANH/ĐỎ  -->
-    <!-- ===================================== -->
-    <div id="view-stats" class="hidden space-y-4">
-      <div class="glass-panel rounded-3xl p-4 sm:p-5 shadow-card space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <!-- Detail Table -->
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+        <h3 class="font-display font-extrabold text-sm text-baby-text">📋 Bảng Số Liệu Chi Tiết</h3>
+        <div class="max-h-72 overflow-y-auto rounded-2xl border border-baby-border">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-baby-soft text-baby-text sticky top-0">
+              <tr>
+                <th class="p-2.5 font-extrabold">Ngày</th>
+                <th class="p-2.5 font-extrabold text-right">Sữa bé</th>
+                <th class="p-2.5 font-extrabold text-right">Mẹ hút</th>
+                <th class="p-2.5 font-extrabold text-right">Số cữ</th>
+                <th class="p-2.5 font-extrabold text-right">Cân nặng</th>
+              </tr>
+            </thead>
+            <tbody id="analytics-table-body" class="divide-y divide-baby-border/60 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: THỐNG KÊ TUẦN / THÁNG -->
+    <section id="tab-stats" class="tab-panel hidden space-y-4">
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="font-display font-extrabold text-base text-baby-text">✅ Đánh Giá Theo Tiêu Chuẩn</h2>
+          <div class="flex bg-baby-soft p-1 rounded-full border border-baby-border">
+            <button onclick="setStatsPeriod('week')" id="btn-stats-week" class="px-3 py-1 rounded-full text-xs font-extrabold bg-baby-highlight text-white">Tuần này</button>
+            <button onclick="setStatsPeriod('month')" id="btn-stats-month" class="px-3 py-1 rounded-full text-xs font-extrabold text-baby-muted">Tháng này</button>
+          </div>
+        </div>
+        <div id="stats-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <h3 class="font-display font-extrabold text-sm text-baby-text">⚙️ Tự Cài Đặt Mức Tiêu Chuẩn</h3>
+        <form onsubmit="saveTargets(event)" class="grid grid-cols-3 gap-2.5">
           <div>
-            <h3 class="font-display font-extrabold text-base sm:text-lg text-baby-text">Thống Kê Đánh Giá Tiêu Chuẩn</h3>
-            <p class="text-[11px] font-semibold text-baby-muted">Tự báo <span class="text-emerald-600 font-extrabold">Xanh</span> (đạt) / <span class="text-rose-600 font-extrabold">Đỏ</span> (chưa đạt)</p>
+            <label class="block text-[11px] font-bold text-baby-muted mb-1">Sữa/ngày (ml)</label>
+            <input type="number" id="tgt-milk" min="100" max="2000" class="w-full px-2.5 py-2 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center text-sm" />
           </div>
-          <div class="flex items-center gap-2">
-            <div class="inline-flex p-1 rounded-2xl bg-baby-soft border border-baby-border">
-              <button onclick="setStatsPeriod('week')" id="btn-stat-week" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-baby-primary text-white">Tuần</button>
-              <button onclick="setStatsPeriod('month')" id="btn-stat-month" class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-baby-muted">Tháng</button>
-            </div>
-            <button onclick="toggleTargetPanel()" class="px-3 py-2 rounded-2xl bg-baby-card text-baby-highlight text-xs font-extrabold">⚙️ Cài chuẩn</button>
+          <div>
+            <label class="block text-[11px] font-bold text-baby-muted mb-1">Số cữ/ngày</label>
+            <input type="number" id="tgt-feeds" min="1" max="20" class="w-full px-2.5 py-2 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center text-sm" />
           </div>
-        </div>
-
-        <div id="target-panel" class="hidden bg-baby-soft rounded-2xl p-4 border-2 border-baby-border">
-          <form onsubmit="saveStandards(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
-            <div>
-              <label class="block text-[11px] font-extrabold text-baby-muted mb-1">Chuẩn sữa/ngày (ml)</label>
-              <input type="number" id="std-milk" min="100" max="2000" step="10" required class="w-full px-3 py-2 rounded-xl bg-white border border-baby-border font-extrabold text-sm" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold text-baby-muted mb-1">Chuẩn cữ/ngày</label>
-              <input type="number" id="std-feeds" min="1" max="20" required class="w-full px-3 py-2 rounded-xl bg-white border border-baby-border font-extrabold text-sm" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold text-baby-muted mb-1">TB ml/cữ</label>
-              <input type="number" id="std-avg" min="10" max="400" step="5" required class="w-full px-3 py-2 rounded-xl bg-white border border-baby-border font-extrabold text-sm" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold text-baby-muted mb-1">Tăng cân/tuần (g)</label>
-              <div class="flex gap-1.5">
-                <input type="number" id="std-gain" min="50" max="1000" step="10" required class="w-full px-3 py-2 rounded-xl bg-white border border-baby-border font-extrabold text-sm" />
-                <button type="submit" class="px-3 py-2 rounded-xl bg-baby-highlight text-white font-extrabold text-xs">Lưu</button>
-              </div>
-            </div>
-          </form>
-        </div>
-
-        <div class="flex items-center justify-between bg-white rounded-2xl px-4 py-2.5 border border-baby-border">
-          <button onclick="shiftStats(-1)" class="p-1.5 rounded-xl bg-baby-soft text-baby-highlight"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-          <div class="text-center">
-            <div id="stat-title" class="font-display font-extrabold text-sm text-baby-text">7 ngày gần nhất</div>
-            <div id="stat-range" class="text-[11px] font-semibold text-baby-muted">--/-- - --/--</div>
+          <div>
+            <label class="block text-[11px] font-bold text-baby-muted mb-1">TB ml/cữ</label>
+            <input type="number" id="tgt-avg" min="10" max="400" class="w-full px-2.5 py-2 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center text-sm" />
           </div>
-          <button onclick="shiftStats(1)" id="stat-next-btn" class="p-1.5 rounded-xl bg-baby-soft text-baby-highlight"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-        </div>
-
-        <div id="stat-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-
-        <div class="bg-white rounded-2xl p-4 border border-baby-border">
-          <h4 class="font-display font-extrabold text-sm text-baby-text mb-2.5">👩‍🍼 Người Cho Bé Ăn Trong Kỳ</h4>
-          <div id="feeder-stats" class="flex flex-wrap gap-2"></div>
-        </div>
+          <button type="submit" class="col-span-3 py-2.5 rounded-2xl bg-baby-highlight text-white font-extrabold text-xs">Lưu Tiêu Chuẩn</button>
+        </form>
       </div>
-    </div>
+
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+        <h3 class="font-display font-extrabold text-sm text-baby-text">👨‍👩‍👧 Thống Kê Người Cho Ăn</h3>
+        <div id="feeder-stats-list" class="space-y-2"></div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Mobile Bottom Nav -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass-panel border-t border-baby-border px-1.5 pt-1.5 pb-safe flex justify-around items-center shadow-soft">
-    <button onclick="switchTab('feeding')" data-tab="feeding" class="tab-btn active flex-1 max-w-[74px] flex flex-col items-center py-2 rounded-2xl text-[10px] font-extrabold">
-      <i data-lucide="milk" class="w-5 h-5 mb-0.5"></i><span>Cữ Sữa</span>
-    </button>
-    <button onclick="switchTab('pumping')" data-tab="pumping" class="tab-btn flex-1 max-w-[74px] flex flex-col items-center py-2 rounded-2xl text-[10px] font-extrabold text-baby-text">
-      <i data-lucide="droplets" class="w-5 h-5 mb-0.5"></i><span>Hút Sữa</span>
-    </button>
-    <button onclick="switchTab('weight')" data-tab="weight" class="tab-btn flex-1 max-w-[74px] flex flex-col items-center py-2 rounded-2xl text-[10px] font-extrabold text-baby-text">
-      <i data-lucide="scale" class="w-5 h-5 mb-0.5"></i><span>Cân Nặng</span>
-    </button>
-    <button onclick="switchTab('charts')" data-tab="charts" class="tab-btn flex-1 max-w-[74px] flex flex-col items-center py-2 rounded-2xl text-[10px] font-extrabold text-baby-text">
-      <i data-lucide="line-chart" class="w-5 h-5 mb-0.5"></i><span>Biểu Đồ</span>
-    </button>
-    <button onclick="switchTab('stats')" data-tab="stats" class="tab-btn flex-1 max-w-[74px] flex flex-col items-center py-2 rounded-2xl text-[10px] font-extrabold text-baby-text">
-      <i data-lucide="clipboard-check" class="w-5 h-5 mb-0.5"></i><span>Thống Kê</span>
-    </button>
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-baby-border pb-safe">
+    <div class="grid grid-cols-5 h-16">
+      <button onclick="switchTab('feeding')" data-tab="feeding" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold">
+        <i data-lucide="baby" class="w-5 h-5"></i><span>Cữ sữa</span>
+      </button>
+      <button onclick="switchTab('pump')" data-tab="pump" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold">
+        <i data-lucide="droplets" class="w-5 h-5"></i><span>Hút sữa</span>
+      </button>
+      <button onclick="switchTab('weight')" data-tab="weight" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold">
+        <i data-lucide="scale" class="w-5 h-5"></i><span>Cân nặng</span>
+      </button>
+      <button onclick="switchTab('analytics')" data-tab="analytics" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold">
+        <i data-lucide="line-chart" class="w-5 h-5"></i><span>Biểu đồ</span>
+      </button>
+      <button onclick="switchTab('stats')" data-tab="stats" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold">
+        <i data-lucide="check-circle-2" class="w-5 h-5"></i><span>Thống kê</span>
+      </button>
+    </div>
   </nav>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col gap-2"></div>
 
   <!-- MODAL: BẮT ĐẦU CHO BÚ -->
   <div id="modal-start-feed" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -554,14 +378,14 @@
         <h3 class="font-display font-extrabold text-lg text-baby-text">🍼 Bắt Đầu Cho Bé Bú</h3>
         <button onclick="closeModal('modal-start-feed')" class="p-1.5 rounded-full bg-baby-soft text-baby-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form onsubmit="confirmStartFeed(event)" class="space-y-3.5">
+      <form onsubmit="confirmStartFeed(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-extrabold text-baby-muted mb-1">Số ml sữa định cho ăn *</label>
-          <input type="number" id="m-planned-ml" min="5" max="500" step="5" value="90" required class="w-full px-4 py-3 rounded-2xl bg-sky-50 border-2 border-sky-200 font-extrabold text-2xl text-center text-sky-600 focus:outline-none" />
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Số sữa định cho ăn (ml)</label>
+          <input type="number" id="m-planned-ml" value="120" min="10" max="500" required class="w-full px-4 py-3 rounded-2xl bg-baby-soft border-2 border-sky-200 font-display font-extrabold text-2xl text-center text-sky-600" />
         </div>
         <div>
-          <label class="block text-xs font-extrabold text-baby-muted mb-1">Người cho bé ăn</label>
-          <select id="m-feeder" class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-soft border-2 border-baby-border font-bold text-sm">
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Người cho ăn</label>
+          <select id="m-feeder" class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-soft border border-baby-border font-bold">
             <option value="Mẹ">👩 Mẹ</option>
             <option value="Bố">👨 Bố</option>
             <option value="Bà Nội">👵 Bà Nội</option>
@@ -569,31 +393,27 @@
             <option value="Người chăm">🧑‍🍼 Người chăm</option>
           </select>
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white font-extrabold text-sm shadow-soft">
-          Bắt Đầu Đếm Giờ
-        </button>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-sky-500 text-white font-extrabold text-base shadow-md">Bắt Đầu Bấm Giờ</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: KẾT THÚC CỮ BÚ -->
+  <!-- MODAL: KẾT THÚC CHO BÚ -->
   <div id="modal-finish-feed" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-5 border-2 border-baby-border shadow-2xl space-y-4 pb-safe">
       <div class="flex items-center justify-between">
-        <h3 class="font-display font-extrabold text-lg text-baby-text">✅ Kết Thúc Cữ Bú</h3>
+        <h3 class="font-display font-extrabold text-lg text-baby-text">✅ Bé Đã Bú Xong</h3>
         <button onclick="closeModal('modal-finish-feed')" class="p-1.5 rounded-full bg-baby-soft text-baby-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form onsubmit="confirmFinishFeed(event)" class="space-y-3.5">
-        <div class="text-xs font-bold text-baby-muted bg-baby-soft rounded-xl py-2 text-center">
-          Lượng ban đầu: <strong id="m-finish-planned" class="text-baby-highlight">0 ml</strong>
-        </div>
+      <form onsubmit="confirmFinishFeed(event)" class="space-y-3">
+        <div class="text-xs font-bold text-baby-muted text-center bg-baby-soft rounded-xl py-2" id="finish-feed-info">Sữa ban đầu: 120 ml</div>
         <div>
-          <label class="block text-xs font-extrabold text-baby-muted mb-1">Số sữa còn lại (ml) *</label>
-          <input type="number" id="m-remaining-ml" min="0" max="500" value="0" required class="w-full px-4 py-3 rounded-2xl bg-baby-soft border-2 border-baby-border font-extrabold text-2xl text-center text-baby-highlight focus:outline-none" />
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Lượng sữa còn dư (ml)</label>
+          <input type="number" id="m-remaining-ml" value="0" min="0" max="500" required class="w-full px-4 py-3 rounded-2xl bg-baby-soft border-2 border-baby-pink font-display font-extrabold text-2xl text-center text-baby-highlight" />
         </div>
         <div class="flex gap-2">
           <button type="button" onclick="cancelActiveFeed()" class="px-4 py-3 rounded-2xl bg-rose-50 text-rose-500 font-extrabold text-xs">Hủy cữ</button>
-          <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-white font-extrabold text-sm shadow-soft">Lưu Cữ Sữa</button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white font-extrabold text-base shadow-md">Lưu Cữ Sữa</button>
         </div>
       </form>
     </div>
@@ -603,14 +423,14 @@
   <div id="modal-quick-feed" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-5 border-2 border-baby-border shadow-2xl space-y-3.5 pb-safe">
       <div class="flex items-center justify-between">
-        <h3 class="font-display font-extrabold text-lg text-baby-text">📝 Nhập Bù Cữ Sữa</h3>
+        <h3 class="font-display font-extrabold text-lg text-baby-text">📝 Nhập Bù Cữ Đã Xong</h3>
         <button onclick="closeModal('modal-quick-feed')" class="p-1.5 rounded-full bg-baby-soft text-baby-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form onsubmit="submitQuickFeed(event)" class="space-y-3">
+      <form onsubmit="saveQuickFeed(event)" class="space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-extrabold text-baby-muted mb-1">Sữa ban đầu (ml)</label>
-            <input type="number" id="q-planned" value="90" min="5" max="500" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center" />
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Ban đầu (ml)</label>
+            <input type="number" id="q-planned" value="120" min="5" max="500" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center" />
           </div>
           <div>
             <label class="block text-xs font-extrabold text-baby-muted mb-1">Còn dư (ml)</label>
@@ -621,11 +441,15 @@
           <div>
             <label class="block text-xs font-extrabold text-baby-muted mb-1">Người cho ăn</label>
             <select id="q-feeder" class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold text-sm">
-              <option value="Mẹ">👩 Mẹ</option><option value="Bố">👨 Bố</option><option value="Bà Nội">👵 Bà Nội</option><option value="Bà Ngoại">👵 Bà Ngoại</option>
+              <option value="Mẹ">👩 Mẹ</option>
+              <option value="Bố">👨 Bố</option>
+              <option value="Bà Nội">👵 Bà Nội</option>
+              <option value="Bà Ngoại">👵 Bà Ngoại</option>
+              <option value="Người chăm">🧑‍🍼 Người chăm</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-extrabold text-baby-muted mb-1">Thời gian ăn (phút)</label>
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Phút ăn</label>
             <input type="number" id="q-duration" value="15" min="1" max="120" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center" />
           </div>
         </div>
@@ -633,59 +457,53 @@
           <label class="block text-xs font-extrabold text-baby-muted mb-1">Thời điểm bú</label>
           <input type="datetime-local" id="q-time" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold text-sm" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white font-extrabold text-sm">Lưu Vào Nhật Ký</button>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white font-extrabold text-sm">Lưu Cữ Sữa</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: KẾT THÚC MẸ HÚT SỮA -->
+  <!-- MODAL: KẾT THÚC HÚT SỮA -->
   <div id="modal-finish-pump" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-5 border-2 border-sky-200 shadow-2xl space-y-4 pb-safe">
       <div class="flex items-center justify-between">
         <h3 class="font-display font-extrabold text-lg text-baby-text">💧 Hoàn Thành Hút Sữa</h3>
         <button onclick="closeModal('modal-finish-pump')" class="p-1.5 rounded-full bg-sky-50 text-sky-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form onsubmit="confirmFinishPump(event)" class="space-y-3.5">
+      <form onsubmit="confirmFinishPump(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-extrabold text-baby-muted mb-1">Lượng sữa mẹ hút được (ml) *</label>
-          <input type="number" id="m-pumped-ml" min="5" max="1000" step="5" value="120" required class="w-full px-4 py-3 rounded-2xl bg-sky-50 border-2 border-sky-200 font-extrabold text-2xl text-center text-sky-600 focus:outline-none" />
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Số sữa mẹ hút được (ml)</label>
+          <input type="number" id="m-pumped-ml" value="100" min="5" max="1000" required class="w-full px-4 py-3 rounded-2xl bg-sky-50 border-2 border-sky-300 font-display font-extrabold text-2xl text-center text-sky-600" />
         </div>
         <div class="flex gap-2">
           <button type="button" onclick="cancelActivePump()" class="px-4 py-3 rounded-2xl bg-rose-50 text-rose-500 font-extrabold text-xs">Hủy</button>
-          <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-sky-500 text-white font-extrabold text-sm shadow-soft">Lưu Cữ Hút Sữa</button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-sky-500 text-white font-extrabold text-base shadow-md">Lưu Kết Quả</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- MODAL: HỒ SƠ BÉ -->
-  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 border-2 border-baby-border shadow-2xl space-y-4 pb-safe">
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-5 border-2 border-baby-border shadow-2xl space-y-3.5 pb-safe">
       <div class="flex items-center justify-between">
-        <h3 class="font-display font-extrabold text-lg text-baby-text">🦄 Hồ Sơ Bé Yêu</h3>
-        <button onclick="closeModal('profile-modal')" class="p-1.5 rounded-full bg-baby-soft text-baby-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <h3 class="font-display font-extrabold text-lg text-baby-text">🦄 Hồ Sơ Của Bé</h3>
+        <button onclick="closeModal('modal-profile')" class="p-1.5 rounded-full bg-baby-soft text-baby-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="saveProfile(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-extrabold text-baby-muted mb-1">Tên bé</label>
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Tên bé ở nhà</label>
           <input type="text" id="p-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-extrabold text-baby-muted mb-1">Ngày sinh</label>
-            <input type="date" id="p-dob" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-extrabold text-baby-muted mb-1">Cân lúc sinh (kg)</label>
-            <input type="number" id="p-birthweight" step="0.01" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold" />
-          </div>
+        <div>
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Ngày sinh</label>
+          <input type="date" id="p-dob" required class="w-full px-3.5 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Cân nặng lúc sinh (kg)</label>
+          <input type="number" id="p-birth-weight" step="0.01" min="0.5" max="10" required class="w-full px-3.5 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold" />
         </div>
         <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white font-extrabold text-sm">Lưu Hồ Sơ</button>
       </form>
-      <div class="pt-2 border-t border-baby-card flex gap-2">
-        <button onclick="seedSampleData(true); closeModal('profile-modal');" class="flex-1 py-2 rounded-xl bg-baby-soft text-baby-highlight text-xs font-extrabold">Nạp dữ liệu mẫu</button>
-        <button onclick="resetAllData()" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-500 text-xs font-extrabold">Xóa sạch</button>
-      </div>
     </div>
   </div>
 
@@ -698,7 +516,7 @@
       </div>
       <div class="bg-baby-soft rounded-2xl p-3.5 text-center border border-baby-border">
         <div class="text-xs font-bold text-baby-muted mb-1">Mã Gia Đình hiện tại</div>
-        <div id="current-family-code" class="font-mono font-extrabold text-xl text-baby-highlight tracking-wider">UNICORN</div>
+        <div id="current-family-code" class="font-mono font-extrabold text-xl text-baby-highlight tracking-wider">DUAHAU</div>
         <button onclick="copyFamilyCode()" class="mt-2 px-3 py-1 rounded-full bg-white border border-baby-border text-xs font-bold text-baby-text">Sao chép mã</button>
       </div>
       <form onsubmit="joinFamilyCode(event)" class="flex gap-2">
@@ -708,7 +526,133 @@
     </div>
   </div>
 
-  <!-- CẤU HÌNH FIREBASE PROJECT DUA-HAU -->
+  <!-- MODAL: XÁC NHẬN XÓA -->
+  <div id="modal-confirm-delete" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 border-2 border-rose-200 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="font-display font-extrabold text-base text-baby-text">Xác nhận xóa</h3>
+        <p id="confirm-delete-msg" class="text-xs font-semibold text-baby-muted mt-1">Bạn có chắc chắn muốn xóa mục này không? Hành động này không thể hoàn tác.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-confirm-delete')" class="flex-1 py-2.5 rounded-2xl bg-baby-soft text-baby-text font-extrabold text-xs">Hủy</button>
+        <button onclick="executeConfirmedDelete()" class="flex-1 py-2.5 rounded-2xl bg-rose-500 text-white font-extrabold text-xs shadow-sm">Xóa luôn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHI TIẾT & SỬA CỮ SỮA -->
+  <div id="modal-edit-feed" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-5 border-2 border-baby-border shadow-2xl space-y-3.5 pb-safe">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-baby-text">✏️ Chi Tiết & Sửa Cữ Sữa</h3>
+        <button onclick="closeModal('modal-edit-feed')" class="p-1.5 rounded-full bg-baby-soft text-baby-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveEditFeed(event)" class="space-y-3">
+        <input type="hidden" id="ef-id" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Sữa ban đầu (ml)</label>
+            <input type="number" id="ef-planned" min="5" max="500" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Còn dư (ml)</label>
+            <input type="number" id="ef-remaining" min="0" max="500" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Người cho ăn</label>
+            <select id="ef-feeder" class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold text-sm">
+              <option value="Mẹ">👩 Mẹ</option>
+              <option value="Bố">👨 Bố</option>
+              <option value="Bà Nội">👵 Bà Nội</option>
+              <option value="Bà Ngoại">👵 Bà Ngoại</option>
+              <option value="Người chăm">🧑‍🍼 Người chăm</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Thời gian ăn (phút)</label>
+            <input type="number" id="ef-duration" min="1" max="120" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Thời điểm bú</label>
+          <input type="datetime-local" id="ef-time" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold text-sm" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-edit-feed'); confirmDelete('feed', document.getElementById('ef-id').value)" class="px-3.5 py-3 rounded-2xl bg-rose-50 text-rose-500 font-extrabold text-xs">Xóa</button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white font-extrabold text-sm">Lưu Thay Đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHI TIẾT & SỬA CỮ HÚT SỮA -->
+  <div id="modal-edit-pump" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-5 border-2 border-sky-200 shadow-2xl space-y-3.5 pb-safe">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-baby-text">💧 Chi Tiết & Sửa Hút Sữa</h3>
+        <button onclick="closeModal('modal-edit-pump')" class="p-1.5 rounded-full bg-sky-50 text-sky-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveEditPump(event)" class="space-y-3">
+        <input type="hidden" id="ep-id" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Lượng hút (ml)</label>
+            <input type="number" id="ep-amount" min="5" max="1000" required class="w-full px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 font-extrabold text-center text-sky-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Thời gian (phút)</label>
+            <input type="number" id="ep-duration" min="1" max="120" required class="w-full px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 font-extrabold text-center" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Thời điểm hút</label>
+          <input type="datetime-local" id="ep-time" required class="w-full px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 font-bold text-sm" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-edit-pump'); confirmDelete('pump', document.getElementById('ep-id').value)" class="px-3.5 py-3 rounded-2xl bg-rose-50 text-rose-500 font-extrabold text-xs">Xóa</button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-sky-500 text-white font-extrabold text-sm">Lưu Thay Đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHI TIẾT & SỬA CÂN NẶNG -->
+  <div id="modal-edit-weight" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-5 border-2 border-baby-border shadow-2xl space-y-3.5 pb-safe">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-baby-text">⚖️ Chi Tiết & Sửa Cân Nặng</h3>
+        <button onclick="closeModal('modal-edit-weight')" class="p-1.5 rounded-full bg-baby-soft text-baby-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveEditWeight(event)" class="space-y-3">
+        <input type="hidden" id="ew-id" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Cân nặng (kg)</label>
+            <input type="number" id="ew-kg" step="0.01" min="0.5" max="30" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-extrabold text-center" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-baby-muted mb-1">Ngày cân</label>
+            <input type="date" id="ew-date" required class="w-full px-3 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-bold text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-baby-muted mb-1">Ghi chú</label>
+          <input type="text" id="ew-note" class="w-full px-3.5 py-2.5 rounded-xl bg-baby-soft border border-baby-border font-semibold text-sm" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-edit-weight'); confirmDelete('weight', document.getElementById('ew-id').value)" class="px-3.5 py-3 rounded-2xl bg-rose-50 text-rose-500 font-extrabold text-xs">Xóa</button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#FF8FAB] to-[#FB6F92] text-white font-extrabold text-sm">Lưu Thay Đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FIREBASE CONFIG (Project: dua-hau) -->
   <script>
     window.__app_id = 'unicorn-baby-tracker';
     window.__firebase_config = JSON.stringify({
@@ -722,211 +666,200 @@
     });
   </script>
 
-  <!-- CLEAN, SINGLE-BLOCK APPLICATION SCRIPT -->
+  <!-- MAIN APP SCRIPT (ES MODULE) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    const getDefaultDOB = () => {
-      const d = new Date();
-      d.setDate(d.getDate() - 24);
-      return d.toISOString().split('T')[0];
+    // Helpers
+    const toLocalDT = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const getLocalDateKey = (val) => {
+      const d = val ? new Date(val) : new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const fmtDateVN = (str) => str ? str.split('-').reverse().join('/') : '--/--';
+    const cmpHtml = (curr, prev, unit = '') =>
+      `${curr} <span class="text-[11px] font-semibold text-gray-400">/ ${prev}${unit ? ' ' + unit : ''}</span>`;
+    const autoSelectInput = (id) => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) { el.focus(); el.select(); }
+      }, 60);
     };
 
-    const DEFAULT_STATE = {
-      profile: { name: 'Bé Bông Yêu', dob: getDefaultDOB(), birthWeight: 3.25 },
-      standards: { dailyMilk: 650, dailyFeeds: 7, avgFeed: 90, weeklyGain: 150 },
+    const LS_STATE = 'unicorn_baby_state_v2';
+    const LS_FAMILY = 'unicorn_baby_family_code_v2';
+    let familyCode = localStorage.getItem(LS_FAMILY) || 'DUAHAU';
+    let pendingDelete = null;
+    let currentTab = 'feeding';
+    let chartRangeDays = 7;
+    let statsPeriod = 'week';
+    let growthChart = null;
+    let unsubSnap = null;
+    let db = null;
+
+    // Default State
+    const defaultState = () => ({
+      profile: { name: 'Bé Dưa Hấu', dob: getLocalDateKey(new Date(Date.now() - 14 * 86400000)), birthWeight: 3.2 },
+      targets: { dailyMilkMl: 600, dailyFeeds: 7, avgPerFeedMl: 85 },
       activeFeed: null,
       activePump: null,
       feedings: [],
       pumps: [],
-      weights: []
-    };
+      weights: [{ id: 'w_init', date: getLocalDateKey(new Date(Date.now() - 14 * 86400000)), weightKg: 3.2, note: 'Cân nặng lúc sinh' }]
+    });
 
-    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    let familyCode = localStorage.getItem('unicorn_family_code') || 'UNICORN-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-    localStorage.setItem('unicorn_family_code', familyCode);
+    let state = defaultState();
+    try {
+      const saved = localStorage.getItem(LS_STATE);
+      if (saved) state = { ...defaultState(), ...JSON.parse(saved) };
+    } catch (_) {}
 
-    let currentTab = 'feeding';
-    let chartRange = '7d';
-    let statsPeriod = 'week';
-    let statsOffset = 0;
-    let growthChart = null;
-
-    let db = null, auth = null, currentUser = null, unsub = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'unicorn-baby-tracker';
-
-    // Helpers
-    const toLocalDT = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    const fmtDateVN = (str) => str ? str.split('-').reverse().join('/') : '--/--';
-    const cmpHtml = (curr, prev, unit = '') =>
-      `${curr} <span class="text-[11px] font-semibold text-gray-400">/ ${prev}${unit ? ' ' + unit : ''}</span>`;
-
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast-container');
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-box');
       const el = document.createElement('div');
-      const bg = type === 'success' ? 'bg-emerald-500' : type === 'error' ? 'bg-rose-500' : 'bg-baby-highlight';
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-white font-bold text-xs sm:text-sm ${bg} transition-all duration-300`;
+      const colors = type === 'error' ? 'bg-rose-500 text-white' : (type === 'info' ? 'bg-slate-700 text-white' : 'bg-emerald-500 text-white');
+      el.className = `${colors} px-4 py-2 rounded-full text-xs font-extrabold shadow-lg transition-all duration-300`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2400);
     }
 
-    // Expose functions for inline HTML handlers
+    function setSyncStatus(connected) {
+      const dot = document.getElementById('sync-dot');
+      const lbl = document.getElementById('sync-label');
+      if (connected) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        lbl.textContent = `Mã: ${familyCode}`;
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        lbl.textContent = 'Lưu trên máy';
+      }
+      document.getElementById('current-family-code').textContent = familyCode;
+    }
+
+    async function persist() {
+      localStorage.setItem(LS_STATE, JSON.stringify(state));
+      renderAll();
+      if (db) {
+        try {
+          const ref = doc(db, 'artifacts', window.__app_id, 'public', 'data', 'families', familyCode);
+          await setDoc(ref, { ...state, updatedAt: new Date().toISOString() }, { merge: true });
+        } catch (err) {
+          console.warn('Firestore write error:', err);
+          setSyncStatus(false);
+        }
+      }
+    }
+
+    function connectFirestore(code) {
+      if (!db) return;
+      if (unsubSnap) unsubSnap();
+      const ref = doc(db, 'artifacts', window.__app_id, 'public', 'data', 'families', code);
+      unsubSnap = onSnapshot(ref, (snap) => {
+        setSyncStatus(true);
+        if (snap.exists()) {
+          const data = snap.data();
+          state = { ...defaultState(), ...data };
+          localStorage.setItem(LS_STATE, JSON.stringify(state));
+          renderAll();
+        } else {
+          persist();
+        }
+      }, (err) => {
+        console.warn('Snapshot error:', err);
+        setSyncStatus(false);
+      });
+    }
+
+    async function initFirebase() {
+      try {
+        const cfg = JSON.parse(window.__firebase_config);
+        const app = initializeApp(cfg);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+        await signInAnonymously(auth);
+        connectFirestore(familyCode);
+      } catch (err) {
+        console.warn('Firebase init fallback to local:', err);
+        setSyncStatus(false);
+      }
+    }
+
+    // Window exposed handlers
     window.openModal = (id) => {
       if (id === 'modal-quick-feed') document.getElementById('q-time').value = toLocalDT(new Date());
+      if (id === 'modal-profile') {
+        document.getElementById('p-name').value = state.profile.name || '';
+        document.getElementById('p-dob').value = state.profile.dob || '';
+        document.getElementById('p-birth-weight').value = state.profile.birthWeight || 3.2;
+      }
       document.getElementById(id)?.classList.remove('hidden');
+      if (id === 'modal-start-feed') autoSelectInput('m-planned-ml');
+      if (id === 'modal-finish-feed') autoSelectInput('m-remaining-ml');
+      if (id === 'modal-quick-feed') autoSelectInput('q-planned');
+      if (id === 'modal-finish-pump') autoSelectInput('m-pumped-ml');
+      if (id === 'modal-edit-feed') autoSelectInput('ef-planned');
+      if (id === 'modal-edit-pump') autoSelectInput('ep-amount');
+      if (id === 'modal-edit-weight') autoSelectInput('ew-kg');
+      lucide.createIcons();
     };
     window.closeModal = (id) => document.getElementById(id)?.classList.add('hidden');
 
     window.switchTab = (tab) => {
       currentTab = tab;
-      ['feeding', 'pumping', 'weight', 'charts', 'stats'].forEach(t => {
-        document.getElementById(`view-${t}`)?.classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.tab-btn').forEach(b => {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => {
         const active = b.dataset.tab === tab;
-        b.classList.toggle('active', active);
-        b.classList.toggle('text-baby-text', !active);
+        b.className = `nav-tab px-4 py-1.5 rounded-full text-sm font-extrabold transition ${active ? 'bg-baby-highlight text-white shadow-sm' : 'text-baby-muted hover:bg-baby-soft'}`;
       });
-      if (tab === 'charts') renderGrowthChart();
+      document.querySelectorAll('.mob-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = `mob-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold ${active ? 'text-baby-highlight' : 'text-baby-muted'}`;
+      });
+      if (tab === 'analytics') setTimeout(renderChart, 50);
       if (tab === 'stats') renderStats();
       lucide.createIcons();
     };
 
-    // Persistence
-    async function persist() {
-      localStorage.setItem(`unicorn_data_${familyCode}`, JSON.stringify(state));
-      renderAll();
-      if (db && currentUser) {
-        try {
-          const code = familyCode.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase() || 'DEFAULT';
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'families', code), {
-            ...state,
-            updatedAt: new Date().toISOString()
-          });
-        } catch (e) { console.error(e); }
-      }
-    }
+    window.copyFamilyCode = () => {
+      navigator.clipboard?.writeText(familyCode);
+      showToast(`Đã sao chép mã: ${familyCode}`, 'info');
+    };
 
-    function loadLocal() {
-      const saved = localStorage.getItem(`unicorn_data_${familyCode}`);
-      if (saved) {
-        try { state = { ...DEFAULT_STATE, ...JSON.parse(saved) }; } catch (e) {}
-      } else {
-        window.seedSampleData(false);
-      }
-      renderAll();
-    }
+    window.joinFamilyCode = (e) => {
+      e.preventDefault();
+      const val = document.getElementById('input-family-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      if (!val) return;
+      familyCode = val;
+      localStorage.setItem(LS_FAMILY, familyCode);
+      document.getElementById('current-family-code').textContent = familyCode;
+      document.getElementById('input-family-code').value = '';
+      closeModal('sync-modal');
+      connectFirestore(familyCode);
+      showToast(`Đã chuyển sang Mã Gia Đình: ${familyCode}`, 'success');
+    };
 
-    async function initCloud() {
-      try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const app = initializeApp(JSON.parse(__firebase_config));
-          auth = getAuth(app);
-          db = getFirestore(app);
-          const cred = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
-            ? await signInWithCustomToken(auth, __initial_auth_token)
-            : await signInAnonymously(auth);
-          currentUser = cred.user;
-          subscribeFamily();
-        } else {
-          loadLocal();
-          setSyncBadge(false);
-        }
-      } catch (e) {
-        loadLocal();
-        setSyncBadge(false);
-      }
-    }
-
-    function subscribeFamily() {
-      if (!db || !currentUser) return;
-      if (unsub) unsub();
-      const code = familyCode.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase() || 'DEFAULT';
-      setSyncBadge(true);
-      unsub = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'families', code), (snap) => {
-        if (snap.exists()) {
-          state = { ...DEFAULT_STATE, ...snap.data() };
-          localStorage.setItem(`unicorn_data_${familyCode}`, JSON.stringify(state));
-          renderAll();
-        } else {
-          loadLocal();
-          persist();
-        }
-      }, () => setSyncBadge(false));
-    }
-
-    function setSyncBadge(cloud) {
-      document.getElementById('sync-dot').className = `w-2 h-2 rounded-full ${cloud ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`;
-      document.getElementById('sync-label').textContent = cloud ? `Mã: ${familyCode}` : 'Lưu trên máy';
-    }
-
-    // Sample data
-    window.seedSampleData = (notify = true) => {
-      const now = new Date();
-      const dob = new Date(); dob.setDate(now.getDate() - 25);
-      const dobStr = dob.toISOString().split('T')[0];
-      const feedings = [], pumps = [];
-      const feeders = ['Mẹ', 'Bố', 'Mẹ', 'Bà Nội', 'Bố'];
-      for (let d = 13; d >= 0; d--) {
-        const day = new Date(); day.setDate(now.getDate() - d);
-        const cnt = d % 3 === 0 ? 6 : 8;
-        for (let f = 0; f < cnt; f++) {
-          const st = new Date(day); st.setHours(6 + Math.floor(f * 2.4), (f * 15) % 60, 0, 0);
-          if (st > now) continue;
-          const dur = 12 + (f % 8);
-          const planned = d < 5 ? 110 : 90;
-          const rem = f % 4 === 0 ? 15 : 0;
-          feedings.push({
-            id: `sf_${d}_${f}`, startTime: st.toISOString(),
-            endTime: new Date(st.getTime() + dur * 60000).toISOString(),
-            durationMin: dur, plannedMl: planned, remainingMl: rem,
-            consumedMl: planned - rem, feeder: feeders[(d + f) % feeders.length]
-          });
-        }
-        const pCnt = 3;
-        for (let p = 0; p < pCnt; p++) {
-          const pst = new Date(day); pst.setHours(8 + p * 5, 0, 0, 0);
-          if (pst > now) continue;
-          pumps.push({
-            id: `sp_${d}_${p}`, startTime: pst.toISOString(),
-            endTime: new Date(pst.getTime() + 20 * 60000).toISOString(),
-            durationMin: 20, amountMl: 110 + ((d + p) % 4) * 15
-          });
-        }
-      }
-      const wDates = [21, 14, 7, 0].map(off => { const x = new Date(); x.setDate(now.getDate() - off); return x.toISOString().split('T')[0]; });
-      state = {
-        profile: { name: 'Bé Bông Yêu', dob: dobStr, birthWeight: 3.25 },
-        standards: { dailyMilk: 650, dailyFeeds: 7, avgFeed: 90, weeklyGain: 150 },
-        activeFeed: null, activePump: null, feedings, pumps,
-        weights: [
-          { id: 'w0', date: dobStr, weightKg: 3.25, note: 'Cân lúc sinh' },
-          { id: 'w1', date: wDates[0], weightKg: 3.45, note: 'Tuần 1' },
-          { id: 'w2', date: wDates[1], weightKg: 3.68, note: 'Tuần 2' },
-          { id: 'w3', date: wDates[2], weightKg: 3.90, note: 'Tuần 3' },
-          { id: 'w4', date: wDates[3], weightKg: 4.15, note: 'Hôm nay' }
-        ]
+    window.saveProfile = (e) => {
+      e.preventDefault();
+      state.profile = {
+        name: document.getElementById('p-name').value.trim() || 'Bé Yêu',
+        dob: document.getElementById('p-dob').value,
+        birthWeight: parseFloat(document.getElementById('p-birth-weight').value) || 3.2
       };
-      if (notify) { persist(); showToast('Đã nạp dữ liệu mẫu 14 ngày! 🦄', 'success'); }
+      closeModal('modal-profile');
+      persist();
+      showToast('Đã lưu hồ sơ của bé!', 'success');
     };
 
-    window.resetAllData = () => {
-      state.feedings = []; state.pumps = []; state.weights = [];
-      state.activeFeed = null; state.activePump = null;
-      window.closeModal('profile-modal'); persist();
-      showToast('Đã xóa sạch nhật ký.', 'info');
-    };
-
-    // FEEDING CIRCLE LOGIC
-    window.handleFeedCircleClick = () => {
+    // Feeding actions
+    window.handleBabyFeedCircleClick = () => {
       if (!state.activeFeed) {
-        document.getElementById('m-planned-ml').value = 90;
         window.openModal('modal-start-feed');
       } else {
-        document.getElementById('m-finish-planned').textContent = `${state.activeFeed.plannedMl} ml`;
+        document.getElementById('finish-feed-info').textContent = `Sữa ban đầu: ${state.activeFeed.plannedMl} ml • Người cho: ${state.activeFeed.feeder}`;
         document.getElementById('m-remaining-ml').value = 0;
         window.openModal('modal-finish-feed');
       }
@@ -934,154 +867,280 @@
 
     window.confirmStartFeed = (e) => {
       e.preventDefault();
-      const plannedMl = Number(document.getElementById('m-planned-ml').value) || 0;
-      const feeder = document.getElementById('m-feeder').value;
-      state.activeFeed = { id: 'f_' + Date.now(), plannedMl, feeder, startTime: new Date().toISOString() };
-      window.closeModal('modal-start-feed');
+      state.activeFeed = {
+        startTime: new Date().toISOString(),
+        plannedMl: Number(document.getElementById('m-planned-ml').value) || 120,
+        feeder: document.getElementById('m-feeder').value
+      };
+      closeModal('modal-start-feed');
       persist();
-      showToast(`Bắt đầu cữ bú ${plannedMl} ml (${feeder}) 🍼`, 'info');
+      showToast('Bắt đầu đếm giờ cho bé bú!', 'info');
     };
 
     window.confirmFinishFeed = (e) => {
       e.preventDefault();
-      const a = state.activeFeed; if (!a) return;
+      if (!state.activeFeed) return;
       const rem = Number(document.getElementById('m-remaining-ml').value) || 0;
-      if (rem > a.plannedMl) { showToast('Sữa dư không thể lớn hơn ban đầu!', 'error'); return; }
-      const end = new Date();
-      const dur = Math.max(1, Math.round((end - new Date(a.startTime)) / 60000));
+      const planned = state.activeFeed.plannedMl;
+      if (rem > planned) { showToast('Sữa dư không thể lớn hơn ban đầu!', 'error'); return; }
+      const st = new Date(state.activeFeed.startTime);
+      const dur = Math.max(1, Math.round((Date.now() - st.getTime()) / 60000));
       state.feedings.unshift({
-        id: a.id, startTime: a.startTime, endTime: end.toISOString(),
-        durationMin: dur, plannedMl: a.plannedMl, remainingMl: rem,
-        consumedMl: a.plannedMl - rem, feeder: a.feeder
+        id: 'f_' + Date.now(),
+        startTime: st.toISOString(),
+        endTime: new Date().toISOString(),
+        durationMin: dur,
+        plannedMl: planned,
+        remainingMl: rem,
+        consumedMl: Math.max(0, planned - rem),
+        feeder: state.activeFeed.feeder
       });
       state.activeFeed = null;
-      window.closeModal('modal-finish-feed');
+      closeModal('modal-finish-feed');
       persist();
-      showToast(`Bé bú được ${a.plannedMl - rem} ml (${dur} phút) 🎉`, 'success');
+      showToast(`Đã lưu cữ sữa: Bé bú ${planned - rem} ml!`, 'success');
     };
 
     window.cancelActiveFeed = () => {
-      state.activeFeed = null; window.closeModal('modal-finish-feed'); persist();
-      showToast('Đã hủy cữ bú.', 'info');
+      state.activeFeed = null;
+      closeModal('modal-finish-feed');
+      persist();
+      showToast('Đã hủy cữ bú đang chạy.', 'info');
     };
 
-    window.submitQuickFeed = (e) => {
+    window.saveQuickFeed = (e) => {
       e.preventDefault();
       const planned = Number(document.getElementById('q-planned').value) || 0;
       const rem = Number(document.getElementById('q-remaining').value) || 0;
-      const feeder = document.getElementById('q-feeder').value;
-      const dur = Number(document.getElementById('q-duration').value) || 15;
+      if (rem > planned) { showToast('Sữa dư không thể lớn hơn ban đầu!', 'error'); return; }
       const st = new Date(document.getElementById('q-time').value);
+      const dur = Number(document.getElementById('q-duration').value) || 15;
       state.feedings.unshift({
-        id: 'f_' + Date.now(), startTime: st.toISOString(),
+        id: 'f_' + Date.now(),
+        startTime: st.toISOString(),
         endTime: new Date(st.getTime() + dur * 60000).toISOString(),
-        durationMin: dur, plannedMl: planned, remainingMl: rem,
-        consumedMl: Math.max(0, planned - rem), feeder
+        durationMin: dur,
+        plannedMl: planned,
+        remainingMl: rem,
+        consumedMl: Math.max(0, planned - rem),
+        feeder: document.getElementById('q-feeder').value
       });
       state.feedings.sort((a, b) => b.startTime.localeCompare(a.startTime));
-      window.closeModal('modal-quick-feed'); persist();
-      showToast('Đã lưu cữ sữa nhập bù!', 'success');
+      closeModal('modal-quick-feed');
+      persist();
+      showToast('Đã thêm cữ sữa!', 'success');
     };
 
-    window.deleteFeed = (id) => {
-      state.feedings = state.feedings.filter(f => f.id !== id);
-      persist(); showToast('Đã xóa cữ sữa.', 'info');
-    };
-
-    // PUMPING CIRCLE LOGIC
-    window.handlePumpCircleClick = () => {
+    // Pumping actions
+    window.handleMomPumpCircleClick = () => {
       if (!state.activePump) {
-        state.activePump = { id: 'p_' + Date.now(), startTime: new Date().toISOString() };
+        state.activePump = { startTime: new Date().toISOString() };
         persist();
-        showToast('Bắt đầu tính giờ hút sữa cho Mẹ 💧', 'info');
+        showToast('Bắt đầu đếm giờ hút sữa!', 'info');
       } else {
-        document.getElementById('m-pumped-ml').value = 120;
+        document.getElementById('m-pumped-ml').value = 100;
         window.openModal('modal-finish-pump');
       }
     };
 
     window.confirmFinishPump = (e) => {
       e.preventDefault();
-      const a = state.activePump; if (!a) return;
-      const amountMl = Number(document.getElementById('m-pumped-ml').value) || 0;
-      const end = new Date();
-      const dur = Math.max(1, Math.round((end - new Date(a.startTime)) / 60000));
-      state.pumps.unshift({ id: a.id, startTime: a.startTime, endTime: end.toISOString(), durationMin: dur, amountMl });
+      if (!state.activePump) return;
+      const amt = Number(document.getElementById('m-pumped-ml').value) || 0;
+      const st = new Date(state.activePump.startTime);
+      const dur = Math.max(1, Math.round((Date.now() - st.getTime()) / 60000));
+      state.pumps.unshift({
+        id: 'p_' + Date.now(),
+        startTime: st.toISOString(),
+        endTime: new Date().toISOString(),
+        durationMin: dur,
+        amountMl: amt
+      });
       state.activePump = null;
-      window.closeModal('modal-finish-pump'); persist();
-      showToast(`Mẹ hút được ${amountMl} ml (${dur} phút) 💕`, 'success');
+      closeModal('modal-finish-pump');
+      persist();
+      showToast(`Đã lưu cữ hút sữa: ${amt} ml!`, 'success');
     };
 
     window.cancelActivePump = () => {
-      state.activePump = null; window.closeModal('modal-finish-pump'); persist();
-      showToast('Đã hủy cữ hút sữa.', 'info');
+      state.activePump = null;
+      closeModal('modal-finish-pump');
+      persist();
+      showToast('Đã hủy phiên hút sữa.', 'info');
     };
 
+    // Weight action
+    window.addWeight = (e) => {
+      e.preventDefault();
+      const weightKg = parseFloat(document.getElementById('in-w-kg').value);
+      const date = document.getElementById('in-w-date').value;
+      const note = document.getElementById('in-w-note').value.trim();
+      state.weights.push({ id: 'w_' + Date.now(), date, weightKg, note });
+      document.getElementById('in-w-kg').value = '';
+      document.getElementById('in-w-note').value = '';
+      persist();
+      showToast('Đã lưu cân nặng!', 'success');
+    };
+
+    // Delete & Confirm
+    window.deleteFeed = (id) => {
+      state.feedings = state.feedings.filter(f => f.id !== id);
+      persist(); showToast('Đã xóa cữ sữa.', 'info');
+    };
     window.deletePump = (id) => {
-      state.pumps = state.pumps.filter(p => p.id !== id);
+      state.pumps = (state.pumps || []).filter(p => p.id !== id);
       persist(); showToast('Đã xóa cữ hút sữa.', 'info');
     };
-
-    // WEIGHT
-    window.addWeightEntry = (e) => {
-      e.preventDefault();
-      const weightKg = parseFloat(document.getElementById('w-kg').value);
-      const date = document.getElementById('w-date').value;
-      const note = document.getElementById('w-note').value.trim();
-      state.weights.push({ id: 'w_' + Date.now(), date, weightKg, note });
-      document.getElementById('w-kg').value = '';
-      document.getElementById('w-note').value = '';
-      persist(); showToast(`Đã lưu cân nặng ${weightKg.toFixed(2)} kg! 🦄`, 'success');
-    };
-
     window.deleteWeight = (id) => {
       state.weights = state.weights.filter(w => w.id !== id);
       persist(); showToast('Đã xóa bản ghi cân nặng.', 'info');
     };
 
-    // PROFILE & SYNC
-    window.openProfileModal = () => {
-      document.getElementById('p-name').value = state.profile.name || '';
-      document.getElementById('p-dob').value = state.profile.dob || '';
-      document.getElementById('p-birthweight').value = state.profile.birthWeight || 3.2;
-      window.openModal('profile-modal');
+    window.confirmDelete = (type, id) => {
+      pendingDelete = { type, id };
+      const labels = { feed: 'cữ sữa này', pump: 'cữ hút sữa này', weight: 'bản ghi cân nặng này' };
+      document.getElementById('confirm-delete-msg').textContent = `Bạn có chắc chắn muốn xóa ${labels[type] || 'mục này'}? Hành động này không thể hoàn tác.`;
+      window.openModal('modal-confirm-delete');
     };
-    window.saveProfile = (e) => {
+
+    window.executeConfirmedDelete = () => {
+      if (!pendingDelete) return;
+      const { type, id } = pendingDelete;
+      pendingDelete = null;
+      window.closeModal('modal-confirm-delete');
+      if (type === 'feed') window.deleteFeed(id);
+      if (type === 'pump') window.deletePump(id);
+      if (type === 'weight') window.deleteWeight(id);
+    };
+
+    // Edit Modals
+    window.openEditFeed = (id) => {
+      const f = state.feedings.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById('ef-id').value = f.id;
+      document.getElementById('ef-planned').value = f.plannedMl;
+      document.getElementById('ef-remaining').value = f.remainingMl;
+      document.getElementById('ef-feeder').value = f.feeder || 'Mẹ';
+      document.getElementById('ef-duration').value = f.durationMin || 15;
+      document.getElementById('ef-time').value = toLocalDT(new Date(f.startTime));
+      window.openModal('modal-edit-feed');
+    };
+
+    window.saveEditFeed = (e) => {
       e.preventDefault();
-      state.profile = {
-        name: document.getElementById('p-name').value.trim(),
-        dob: document.getElementById('p-dob').value,
-        birthWeight: parseFloat(document.getElementById('p-birthweight').value) || 3.2
+      const id = document.getElementById('ef-id').value;
+      const planned = Number(document.getElementById('ef-planned').value) || 0;
+      const rem = Number(document.getElementById('ef-remaining').value) || 0;
+      if (rem > planned) { showToast('Sữa dư không thể lớn hơn ban đầu!', 'error'); return; }
+      const feeder = document.getElementById('ef-feeder').value;
+      const dur = Number(document.getElementById('ef-duration').value) || 15;
+      const st = new Date(document.getElementById('ef-time').value);
+      const idx = state.feedings.findIndex(x => x.id === id);
+      if (idx !== -1) {
+        state.feedings[idx] = {
+          ...state.feedings[idx],
+          startTime: st.toISOString(),
+          endTime: new Date(st.getTime() + dur * 60000).toISOString(),
+          durationMin: dur, plannedMl: planned, remainingMl: rem,
+          consumedMl: Math.max(0, planned - rem), feeder
+        };
+        state.feedings.sort((a, b) => b.startTime.localeCompare(a.startTime));
+      }
+      window.closeModal('modal-edit-feed');
+      persist();
+      showToast('Đã cập nhật cữ sữa!', 'success');
+    };
+
+    window.openEditPump = (id) => {
+      const p = (state.pumps || []).find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('ep-id').value = p.id;
+      document.getElementById('ep-amount').value = p.amountMl;
+      document.getElementById('ep-duration').value = p.durationMin || 20;
+      document.getElementById('ep-time').value = toLocalDT(new Date(p.startTime));
+      window.openModal('modal-edit-pump');
+    };
+
+    window.saveEditPump = (e) => {
+      e.preventDefault();
+      const id = document.getElementById('ep-id').value;
+      const amountMl = Number(document.getElementById('ep-amount').value) || 0;
+      const dur = Number(document.getElementById('ep-duration').value) || 20;
+      const st = new Date(document.getElementById('ep-time').value);
+      const idx = (state.pumps || []).findIndex(x => x.id === id);
+      if (idx !== -1) {
+        state.pumps[idx] = {
+          ...state.pumps[idx],
+          startTime: st.toISOString(),
+          endTime: new Date(st.getTime() + dur * 60000).toISOString(),
+          durationMin: dur, amountMl
+        };
+        state.pumps.sort((a, b) => b.startTime.localeCompare(a.startTime));
+      }
+      window.closeModal('modal-edit-pump');
+      persist();
+      showToast('Đã cập nhật cữ hút sữa!', 'success');
+    };
+
+    window.openEditWeight = (id) => {
+      const w = state.weights.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('ew-id').value = w.id;
+      document.getElementById('ew-kg').value = w.weightKg;
+      document.getElementById('ew-date').value = w.date;
+      document.getElementById('ew-note').value = w.note || '';
+      window.openModal('modal-edit-weight');
+    };
+
+    window.saveEditWeight = (e) => {
+      e.preventDefault();
+      const id = document.getElementById('ew-id').value;
+      const weightKg = parseFloat(document.getElementById('ew-kg').value);
+      const date = document.getElementById('ew-date').value;
+      const note = document.getElementById('ew-note').value.trim();
+      const idx = state.weights.findIndex(x => x.id === id);
+      if (idx !== -1) {
+        state.weights[idx] = { ...state.weights[idx], weightKg, date, note };
+      }
+      window.closeModal('modal-edit-weight');
+      persist();
+      showToast('Đã cập nhật cân nặng!', 'success');
+    };
+
+    // Targets & Stats
+    window.setStatsPeriod = (p) => {
+      statsPeriod = p;
+      document.getElementById('btn-stats-week').className = `px-3 py-1 rounded-full text-xs font-extrabold ${p === 'week' ? 'bg-baby-highlight text-white' : 'text-baby-muted'}`;
+      document.getElementById('btn-stats-month').className = `px-3 py-1 rounded-full text-xs font-extrabold ${p === 'month' ? 'bg-baby-highlight text-white' : 'text-baby-muted'}`;
+      renderStats();
+    };
+
+    window.saveTargets = (e) => {
+      e.preventDefault();
+      state.targets = {
+        dailyMilkMl: Number(document.getElementById('tgt-milk').value) || 600,
+        dailyFeeds: Number(document.getElementById('tgt-feeds').value) || 7,
+        avgPerFeedMl: Number(document.getElementById('tgt-avg').value) || 85
       };
-      window.closeModal('profile-modal'); persist();
-      showToast('Đã cập nhật hồ sơ bé!', 'success');
-    };
-    window.openSyncModal = () => {
-      document.getElementById('current-family-code').textContent = familyCode;
-      window.openModal('sync-modal');
-    };
-    window.copyFamilyCode = () => {
-      const t = document.createElement('textarea'); t.value = familyCode;
-      document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
-      showToast(`Đã sao chép mã: ${familyCode}`, 'success');
-    };
-    window.joinFamilyCode = (e) => {
-      e.preventDefault();
-      const val = document.getElementById('input-family-code').value.trim().toUpperCase();
-      if (!val) return;
-      familyCode = val; localStorage.setItem('unicorn_family_code', familyCode);
-      window.closeModal('sync-modal');
-      showToast(`Đã kết nối mã: ${familyCode}`, 'success');
-      if (db && currentUser) subscribeFamily(); else loadLocal();
+      persist();
+      showToast('Đã lưu tiêu chuẩn!', 'success');
     };
 
-    // RENDER FUNCTIONS
+    window.setChartRange = (days) => {
+      chartRangeDays = days;
+      document.querySelectorAll('.range-btn').forEach(b => {
+        const active = Number(b.dataset.range) === days;
+        b.className = `range-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold ${active ? 'bg-baby-highlight text-white shadow-sm' : 'bg-baby-soft text-baby-muted border border-baby-border'}`;
+      });
+      renderChart();
+    };
+
+    // Renderers
     function renderAll() {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getLocalDateKey(new Date());
       const y = new Date(); y.setDate(y.getDate() - 1);
-      const yestStr = y.toISOString().split('T')[0];
+      const yestStr = getLocalDateKey(y);
 
-      // Header & Age
       const dobDate = new Date(state.profile.dob + 'T00:00:00');
       const totalDays = Math.max(1, Math.floor((Date.now() - dobDate) / 86400000) + 1);
       const weeks = Math.floor((totalDays - 1) / 7) + 1;
@@ -1090,86 +1149,72 @@
       document.getElementById('hero-week-title').textContent = `Tuần tuổi thứ ${weeks}`;
       document.getElementById('hero-dob-subtitle').textContent = `Ngày sinh: ${fmtDateVN(state.profile.dob)} • ${totalDays} ngày tuổi`;
 
-      // Today vs Yesterday KPIs
-      const tFeeds = state.feedings.filter(f => f.startTime?.startsWith(todayStr));
-      const yFeeds = state.feedings.filter(f => f.startTime?.startsWith(yestStr));
+      const tFeeds = state.feedings.filter(f => getLocalDateKey(f.startTime) === todayStr);
+      const yFeeds = state.feedings.filter(f => getLocalDateKey(f.startTime) === yestStr);
       const tMilk = tFeeds.reduce((s, f) => s + (Number(f.consumedMl) || 0), 0);
       const yMilk = yFeeds.reduce((s, f) => s + (Number(f.consumedMl) || 0), 0);
 
-      const tPumps = (state.pumps || []).filter(p => p.startTime?.startsWith(todayStr));
-      const yPumps = (state.pumps || []).filter(p => p.startTime?.startsWith(yestStr));
+      const tPumps = (state.pumps || []).filter(p => getLocalDateKey(p.startTime) === todayStr);
+      const yPumps = (state.pumps || []).filter(p => getLocalDateKey(p.startTime) === yestStr);
       const tPumpMl = tPumps.reduce((s, p) => s + (Number(p.amountMl) || 0), 0);
       const yPumpMl = yPumps.reduce((s, p) => s + (Number(p.amountMl) || 0), 0);
 
-      document.getElementById('kpi-today-milk').innerHTML = cmpHtml(tMilk, yMilk, 'ml');
-      document.getElementById('kpi-today-feeds').innerHTML = cmpHtml(tFeeds.length, yFeeds.length, 'cữ');
-      document.getElementById('kpi-today-pump').innerHTML = cmpHtml(tPumpMl, yPumpMl, 'ml');
+      document.getElementById('kpi-milk').innerHTML = cmpHtml(tMilk, yMilk, 'ml');
+      document.getElementById('kpi-feeds').innerHTML = cmpHtml(tFeeds.length, yFeeds.length, 'cữ');
+      document.getElementById('kpi-pump').innerHTML = cmpHtml(tPumpMl, yPumpMl, 'ml');
+      document.getElementById('pump-today-summary').innerHTML = cmpHtml(tPumpMl, yPumpMl, 'ml');
 
-      // Feed Circle
-      const fBtn = document.getElementById('feed-circle-btn');
-      const af = state.activeFeed;
-      if (!af) {
-        fBtn.className = 'big-circle-btn circle-blue text-white flex flex-col items-center justify-center gap-1 my-4 select-none';
-        document.getElementById('feed-circle-icon').classList.remove('hidden');
-        document.getElementById('feed-circle-label').textContent = 'Bắt đầu bú';
-        document.getElementById('feed-circle-timer').classList.add('hidden');
-        document.getElementById('feed-circle-meta').classList.add('hidden');
-        document.getElementById('feed-subtitle').textContent = 'Chạm nút tròn xanh để bắt đầu cữ bú mới';
-      } else {
-        fBtn.className = 'big-circle-btn circle-pink pulse-active text-white flex flex-col items-center justify-center gap-0.5 my-4 select-none';
-        document.getElementById('feed-circle-icon').classList.add('hidden');
-        document.getElementById('feed-circle-label').textContent = 'Đang bú • Chạm dừng';
-        document.getElementById('feed-circle-timer').classList.remove('hidden');
-        document.getElementById('feed-circle-meta').classList.remove('hidden');
-        document.getElementById('feed-circle-meta').textContent = `${af.plannedMl} ml • ${af.feeder}`;
-        document.getElementById('feed-subtitle').textContent = `Đang cho bé bú (${af.feeder})`;
-      }
-
-      // Pump Circle
-      const pBtn = document.getElementById('pump-circle-btn');
-      const ap = state.activePump;
-      if (!ap) {
-        pBtn.className = 'big-circle-btn circle-blue text-white flex flex-col items-center justify-center gap-1 my-4 select-none';
-        document.getElementById('pump-circle-icon').classList.remove('hidden');
-        document.getElementById('pump-circle-label').textContent = 'Bắt đầu hút';
-        document.getElementById('pump-circle-timer').classList.add('hidden');
-        document.getElementById('pump-circle-meta').classList.add('hidden');
-      } else {
-        pBtn.className = 'big-circle-btn circle-pink pulse-active text-white flex flex-col items-center justify-center gap-0.5 my-4 select-none';
-        document.getElementById('pump-circle-icon').classList.add('hidden');
-        document.getElementById('pump-circle-label').textContent = 'Đang hút • Chạm dừng';
-        document.getElementById('pump-circle-timer').classList.remove('hidden');
-        document.getElementById('pump-circle-meta').classList.remove('hidden');
-      }
-
-      document.getElementById('pump-top-badge').innerHTML = cmpHtml(tPumpMl, yPumpMl, 'ml');
-      document.getElementById('pump-stat-total').innerHTML = cmpHtml(tPumpMl, yPumpMl, 'ml');
-      document.getElementById('pump-stat-count').innerHTML = cmpHtml(tPumps.length, yPumps.length, 'lần');
-      const tAvgP = tPumps.length ? Math.round(tPumpMl / tPumps.length) : 0;
-      const yAvgP = yPumps.length ? Math.round(yPumpMl / yPumps.length) : 0;
-      document.getElementById('pump-stat-avg').innerHTML = cmpHtml(tAvgP, yAvgP, 'ml');
-
+      updateTimersUI();
       renderFeedingList();
       renderPumpList();
       renderWeights();
-      if (currentTab === 'charts') renderGrowthChart();
+      if (currentTab === 'analytics') renderChart();
       if (currentTab === 'stats') renderStats();
-      updateTimers();
       lucide.createIcons();
     }
 
-    function updateTimers() {
-      const fmt = (iso) => {
-        const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-      };
-      if (state.activeFeed) document.getElementById('feed-circle-timer').textContent = fmt(state.activeFeed.startTime);
-      if (state.activePump) document.getElementById('pump-circle-timer').textContent = fmt(state.activePump.startTime);
+    function fmtTimer(iso) {
+      const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimersUI() {
+      const fb = document.getElementById('btn-baby-feed-circle');
+      if (state.activeFeed) {
+        fb.className = 'w-44 h-44 rounded-full bg-gradient-to-br from-[#FF8FAB] to-[#FB6F92] text-white shadow-xl shadow-rose-200 pulse-ring flex flex-col items-center justify-center transition-all duration-300 active:scale-95 select-none';
+        document.getElementById('feed-circle-title').textContent = 'ĐANG BÚ';
+        document.getElementById('feed-circle-sub').textContent = `Mục tiêu ${state.activeFeed.plannedMl} ml`;
+        const ft = document.getElementById('feed-circle-timer');
+        ft.classList.remove('hidden');
+        ft.textContent = fmtTimer(state.activeFeed.startTime);
+      } else {
+        fb.className = 'w-44 h-44 rounded-full bg-gradient-to-br from-sky-400 to-sky-500 text-white shadow-xl shadow-sky-200 flex flex-col items-center justify-center transition-all duration-300 active:scale-95 select-none';
+        document.getElementById('feed-circle-title').textContent = 'BẮT ĐẦU';
+        document.getElementById('feed-circle-sub').textContent = 'Chạm để cho bú';
+        document.getElementById('feed-circle-timer').classList.add('hidden');
+      }
+
+      const pb = document.getElementById('btn-mom-pump-circle');
+      if (state.activePump) {
+        pb.className = 'w-44 h-44 rounded-full bg-gradient-to-br from-[#FF8FAB] to-[#FB6F92] text-white shadow-xl shadow-rose-200 pulse-ring flex flex-col items-center justify-center transition-all duration-300 active:scale-95 select-none';
+        document.getElementById('pump-circle-title').textContent = 'ĐANG HÚT';
+        document.getElementById('pump-circle-sub').textContent = 'Chạm để kết thúc';
+        const pt = document.getElementById('pump-circle-timer');
+        pt.classList.remove('hidden');
+        pt.textContent = fmtTimer(state.activePump.startTime);
+      } else {
+        pb.className = 'w-44 h-44 rounded-full bg-gradient-to-br from-sky-400 to-sky-500 text-white shadow-xl shadow-sky-200 flex flex-col items-center justify-center transition-all duration-300 active:scale-95 select-none';
+        document.getElementById('pump-circle-title').textContent = 'HÚT SỮA';
+        document.getElementById('pump-circle-sub').textContent = 'Chạm để bắt đầu';
+        document.getElementById('pump-circle-timer').classList.add('hidden');
+      }
     }
 
     window.renderFeedingList = () => {
       const dateFilter = document.getElementById('feeding-filter-date')?.value || '';
-      const list = state.feedings.filter(f => !dateFilter || f.startTime?.startsWith(dateFilter)).slice(0, 40);
+      const list = state.feedings.filter(f => !dateFilter || getLocalDateKey(f.startTime) === dateFilter).slice(0, 40);
       const box = document.getElementById('feeding-list');
       if (!list.length) {
         box.innerHTML = `<div class="text-center py-6 text-sm text-baby-muted font-semibold bg-baby-soft/50 rounded-2xl border border-dashed border-baby-border">Chưa có cữ sữa nào.</div>`;
@@ -1180,7 +1225,7 @@
         const tStr = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
         const dStr = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
         return `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white border border-baby-border">
+          <div onclick="openEditFeed('${f.id}')" class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white border border-baby-border cursor-pointer hover:bg-baby-soft/40 transition">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-11 h-11 rounded-2xl bg-baby-card text-baby-highlight flex flex-col items-center justify-center shrink-0">
                 <span class="font-display font-extrabold text-sm leading-none">${f.consumedMl}</span>
@@ -1191,7 +1236,7 @@
                 <div class="text-[11px] font-semibold text-baby-muted">📅 ${dStr} • ⏰ ${tStr} • ${f.durationMin} phút • Dư ${f.remainingMl}ml</div>
               </div>
             </div>
-            <button onclick="deleteFeed('${f.id}')" class="p-2 rounded-xl text-baby-muted hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            <button onclick="event.stopPropagation(); confirmDelete('feed', '${f.id}')" class="p-2 rounded-xl text-baby-muted hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>`;
       }).join('');
       lucide.createIcons();
@@ -1207,7 +1252,7 @@
       box.innerHTML = list.map(p => {
         const d = new Date(p.startTime);
         return `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white border border-sky-100">
+          <div onclick="openEditPump('${p.id}')" class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white border border-sky-100 cursor-pointer hover:bg-sky-50/40 transition">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-600 flex flex-col items-center justify-center shrink-0">
                 <span class="font-display font-extrabold text-sm leading-none">${p.amountMl}</span>
@@ -1218,7 +1263,7 @@
                 <div class="text-[11px] font-semibold text-baby-muted">📅 ${d.toLocaleDateString('vi-VN')} • ⏰ ${d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} (${p.durationMin} phút)</div>
               </div>
             </div>
-            <button onclick="deletePump('${p.id}')" class="p-2 rounded-xl text-baby-muted hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            <button onclick="event.stopPropagation(); confirmDelete('pump', '${p.id}')" class="p-2 rounded-xl text-baby-muted hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>`;
       }).join('');
     }
@@ -1237,7 +1282,7 @@
         const prev = desc[i + 1];
         const diff = prev ? Math.round((w.weightKg - prev.weightKg) * 1000) : null;
         return `
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-white border border-baby-border">
+          <div onclick="openEditWeight('${w.id}')" class="flex items-center justify-between p-3 rounded-2xl bg-white border border-baby-border cursor-pointer hover:bg-baby-soft/40 transition">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-2xl bg-baby-card text-baby-highlight flex flex-col items-center justify-center font-extrabold text-sm">
                 ${Number(w.weightKg).toFixed(2)}<span class="text-[9px]">kg</span>
@@ -1247,212 +1292,153 @@
                 <div class="text-[11px] font-semibold text-baby-muted">${w.note || 'Theo dõi cân nặng'}</div>
               </div>
             </div>
-            <button onclick="deleteWeight('${w.id}')" class="p-2 text-baby-muted hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            <button onclick="event.stopPropagation(); confirmDelete('weight', '${w.id}')" class="p-2 text-baby-muted hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>`;
       }).join('');
     }
 
-    // CHARTS WITH FADED PREVIOUS PERIOD LINE
-    const RANGE_MAP = {
-      '1d': { days: 1, label: '1 ngày (so với hôm qua)' },
-      '7d': { days: 7, label: '1 tuần (so với tuần trước)' },
-      '14d': { days: 14, label: '2 tuần (so với 2 tuần trước)' },
-      '1m': { days: 30, label: '1 tháng (so với tháng trước)' },
-      '3m': { days: 90, label: '3 tháng (so với 3 tháng trước)' },
-      '6m': { days: 180, label: '6 tháng (so với 6 tháng trước)' },
-      '1y': { days: 365, label: '1 năm (so với năm trước)' },
-      'week': { days: null, label: 'Theo Tuần Tuổi' }
-    };
+    window.renderChart = () => {
+      const ctx = document.getElementById('growthChart');
+      if (!ctx) return;
+      const comparePrev = document.getElementById('chk-compare-prev').checked;
+      const showMilk = document.getElementById('chk-milk').checked;
+      const showPump = document.getElementById('chk-pump').checked;
+      const showFeeds = document.getElementById('chk-feeds').checked;
+      const showWeight = document.getElementById('chk-weight').checked;
 
-    window.setChartRange = (r) => {
-      chartRange = r;
-      document.querySelectorAll('.chart-range-btn').forEach(b => {
-        const active = b.dataset.range === r;
-        b.className = `chart-range-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold ${active ? 'bg-baby-primary text-white' : 'text-baby-muted'}`;
-      });
-      document.getElementById('chart-range-badge').textContent = RANGE_MAP[r].label;
-      renderGrowthChart();
-    };
-
-    window.renderGrowthChart = () => {
-      const cfg = RANGE_MAP[chartRange];
       const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
-      const getW = (dStr) => {
-        let v = state.profile.birthWeight ? Number(state.profile.birthWeight) : null;
-        for (const w of sortedW) { if (w.date <= dStr) v = Number(w.weightKg); else break; }
-        return v;
+      const getW = (k) => {
+        const found = sortedW.filter(w => w.date <= k).pop();
+        return found ? Number(found.weightKg) : null;
       };
+
       const feedMap = {}, pumpMap = {};
-      state.feedings.forEach(f => { const k = f.startTime?.split('T')[0]; if (!feedMap[k]) feedMap[k] = []; feedMap[k].push(f); });
-      (state.pumps || []).forEach(p => { const k = p.startTime?.split('T')[0]; if (!pumpMap[k]) pumpMap[k] = []; pumpMap[k].push(p); });
+      state.feedings.forEach(f => { const k = getLocalDateKey(f.startTime); if (!feedMap[k]) feedMap[k] = []; feedMap[k].push(f); });
+      (state.pumps || []).forEach(p => { const k = getLocalDateKey(p.startTime); if (!pumpMap[k]) pumpMap[k] = []; pumpMap[k].push(p); });
 
       const rows = [], prev = [];
-      if (chartRange === 'week') {
-        const dob = new Date(state.profile.dob + 'T00:00:00');
-        const weeks = Math.max(1, Math.ceil((Math.floor((Date.now() - dob) / 86400000) + 1) / 7));
-        for (let w = 1; w <= weeks; w++) {
-          const s = new Date(dob); s.setDate(dob.getDate() + (w - 1) * 7);
-          const e = new Date(s); e.setDate(s.getDate() + 6);
-          const sS = s.toISOString().split('T')[0], eS = e.toISOString().split('T')[0];
-          const wf = state.feedings.filter(f => { const k = f.startTime.split('T')[0]; return k >= sS && k <= eS; });
-          const wp = (state.pumps || []).filter(p => { const k = p.startTime.split('T')[0]; return k >= sS && k <= eS; });
-          const days = new Set(wf.map(f => f.startTime.split('T')[0])).size || 1;
-          rows.push({
-            label: `Tuần ${w}`, full: `Tuần ${w} (${fmtDateVN(sS)}-${fmtDateVN(eS)})`,
-            milk: Math.round(wf.reduce((a, b) => a + b.consumedMl, 0) / days),
-            pump: Math.round(wp.reduce((a, b) => a + b.amountMl, 0) / days),
-            feeds: Number((wf.length / days).toFixed(1)),
-            weight: getW(eS)
-          });
-        }
-      } else {
-        const n = cfg.days;
-        for (let i = n - 1; i >= 0; i--) {
-          const d = new Date(); d.setDate(d.getDate() - i);
-          const k = d.toISOString().split('T')[0];
-          const fl = feedMap[k] || [], pl = pumpMap[k] || [];
-          rows.push({
-            label: d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }),
-            full: fmtDateVN(k),
-            milk: fl.reduce((a, b) => a + b.consumedMl, 0),
-            pump: pl.reduce((a, b) => a + b.amountMl, 0),
-            feeds: fl.length,
-            weight: getW(k)
-          });
-          const pd = new Date(); pd.setDate(pd.getDate() - i - n);
-          const pk = pd.toISOString().split('T')[0];
-          const pfl = feedMap[pk] || [], ppl = pumpMap[pk] || [];
-          prev.push({
-            milk: pfl.reduce((a, b) => a + b.consumedMl, 0),
-            pump: ppl.reduce((a, b) => a + b.amountMl, 0),
-            feeds: pfl.length,
-            weight: getW(pk)
-          });
-        }
+      const n = chartRangeDays;
+      for (let i = n - 1; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const k = getLocalDateKey(d);
+        const fl = feedMap[k] || [], pl = pumpMap[k] || [];
+        rows.push({
+          label: d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }),
+          full: fmtDateVN(k),
+          milk: fl.reduce((a, b) => a + b.consumedMl, 0),
+          pump: pl.reduce((a, b) => a + b.amountMl, 0),
+          feeds: fl.length,
+          weight: getW(k)
+        });
+        const pd = new Date(); pd.setDate(pd.getDate() - i - n);
+        const pk = getLocalDateKey(pd);
+        const pfl = feedMap[pk] || [], ppl = pumpMap[pk] || [];
+        prev.push({
+          milk: pfl.reduce((a, b) => a + b.consumedMl, 0),
+          pump: ppl.reduce((a, b) => a + b.amountMl, 0),
+          feeds: pfl.length,
+          weight: getW(pk)
+        });
       }
 
-      const showPrev = document.getElementById('chk-compare-prev').checked && prev.length === rows.length;
-      const ds = [];
-      const addLine = (id, key, label, color, yAxis, fill = false) => {
-        if (!document.getElementById(id).checked) return;
-        ds.push({
-          label, data: rows.map(r => r[key]), borderColor: color,
-          backgroundColor: fill ? color + '22' : color, borderWidth: 2.5,
-          tension: 0.35, fill, yAxisID: yAxis, pointRadius: rows.length > 45 ? 1.5 : 3.5
-        });
-        if (showPrev) {
-          ds.push({
-            label: `${label} (kỳ trước)`, data: prev.map(p => p[key]),
-            borderColor: color + '55', borderDash: [4, 4], borderWidth: 2,
-            tension: 0.35, fill: false, yAxisID: yAxis, pointRadius: 0
-          });
+      const datasets = [];
+      const lw = n > 60 ? 1.8 : 2.5;
+      const addDS = (label, data, pdata, color, yAxisID = 'y') => {
+        datasets.push({ label, data, borderColor: color, backgroundColor: color + '22', borderWidth: lw, tension: 0.35, pointRadius: n > 30 ? 0 : 3, yAxisID });
+        if (comparePrev) {
+          datasets.push({ label: label + ' (kỳ trước)', data: pdata, borderColor: color + '66', borderDash: [5, 5], borderWidth: 1.5, tension: 0.35, pointRadius: 0, fill: false, yAxisID });
         }
       };
 
-      addLine('chk-milk', 'milk', 'Sữa bé (ml)', '#FB6F92', 'yVol', true);
-      addLine('chk-pump', 'pump', 'Mẹ hút (ml)', '#0EA5E9', 'yVol', false);
-      addLine('chk-weight', 'weight', 'Cân nặng (kg)', '#8B5CF6', 'yW', false);
-      addLine('chk-feeds', 'feeds', 'Số cữ', '#F59E0B', 'yCnt', false);
+      if (showMilk) addDS('Sữa bé (ml)', rows.map(r => r.milk), prev.map(r => r.milk), '#FB6F92');
+      if (showPump) addDS('Mẹ hút (ml)', rows.map(r => r.pump), prev.map(r => r.pump), '#0EA5E9');
+      if (showFeeds) addDS('Số cữ', rows.map(r => r.feeds), prev.map(r => r.feeds), '#9333EA', 'y1');
+      if (showWeight) addDS('Cân nặng (kg)', rows.map(r => r.weight), prev.map(r => r.weight), '#10B981', 'y1');
 
       if (growthChart) growthChart.destroy();
-      growthChart = new Chart(document.getElementById('growthChartCanvas'), {
+      growthChart = new Chart(ctx, {
         type: 'line',
-        data: { labels: rows.map(r => r.label), datasets: ds },
+        data: { labels: rows.map(r => r.label), datasets },
         options: {
-          responsive: true, maintainAspectRatio: false,
+          responsive: true,
+          maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Nunito', weight: '700', size: 11 } } } },
           scales: {
-            x: { ticks: { maxTicksLimit: 10, font: { size: 11, weight: '700' } } },
-            yVol: { type: 'linear', position: 'left', beginAtZero: true },
-            yW: { type: 'linear', position: 'right', display: document.getElementById('chk-weight').checked, grid: { drawOnChartArea: false } },
-            yCnt: { type: 'linear', position: 'right', display: document.getElementById('chk-feeds').checked && !document.getElementById('chk-weight').checked, beginAtZero: true, grid: { drawOnChartArea: false } }
+            x: { ticks: { maxTicksLimit: 8, font: { size: 10, weight: 'bold' } }, grid: { display: false } },
+            y: { beginAtZero: true, position: 'left', ticks: { font: { size: 10 } } },
+            y1: { beginAtZero: true, position: 'right', display: showFeeds || showWeight, grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } }
+          },
+          plugins: {
+            legend: { display: false }
           }
         }
       });
 
-      document.getElementById('analytics-tbody').innerHTML = [...rows].reverse().slice(0, 60).map(r => `
-        <tr>
-          <td class="py-2 px-2.5 font-extrabold">${r.full}</td>
-          <td class="py-2 px-2.5 text-purple-600">${r.weight ? r.weight.toFixed(2) + ' kg' : '--'}</td>
-          <td class="py-2 px-2.5 text-baby-highlight font-extrabold">${r.milk} ml</td>
-          <td class="py-2 px-2.5 text-sky-500 font-bold">${r.pump} ml</td>
-          <td class="py-2 px-2.5 text-amber-600">${r.feeds} cữ</td>
+      document.getElementById('analytics-table-body').innerHTML = [...rows].reverse().map(r => `
+        <tr class="hover:bg-baby-soft/40">
+          <td class="p-2.5 font-bold text-baby-text">${r.full}</td>
+          <td class="p-2.5 text-right font-extrabold text-baby-highlight">${r.milk} ml</td>
+          <td class="p-2.5 text-right font-extrabold text-sky-600">${r.pump} ml</td>
+          <td class="p-2.5 text-right font-bold">${r.feeds}</td>
+          <td class="p-2.5 text-right font-bold text-emerald-600">${r.weight !== null ? r.weight.toFixed(2) + ' kg' : '-'}</td>
         </tr>`).join('');
     };
 
-    // STATS
-    window.setStatsPeriod = (p) => {
-      statsPeriod = p; statsOffset = 0;
-      document.getElementById('btn-stat-week').className = `px-3 py-1.5 rounded-xl text-xs font-extrabold ${p === 'week' ? 'bg-baby-primary text-white' : 'text-baby-muted'}`;
-      document.getElementById('btn-stat-month').className = `px-3 py-1.5 rounded-xl text-xs font-extrabold ${p === 'month' ? 'bg-baby-primary text-white' : 'text-baby-muted'}`;
-      renderStats();
-    };
-    window.shiftStats = (d) => { if (statsOffset + d <= 0) { statsOffset += d; renderStats(); } };
-    window.toggleTargetPanel = () => {
-      const s = state.standards;
-      document.getElementById('std-milk').value = s.dailyMilk;
-      document.getElementById('std-feeds').value = s.dailyFeeds;
-      document.getElementById('std-avg').value = s.avgFeed;
-      document.getElementById('std-gain').value = s.weeklyGain;
-      document.getElementById('target-panel').classList.toggle('hidden');
-    };
-    window.saveStandards = (e) => {
-      e.preventDefault();
-      state.standards = {
-        dailyMilk: Number(document.getElementById('std-milk').value) || 650,
-        dailyFeeds: Number(document.getElementById('std-feeds').value) || 7,
-        avgFeed: Number(document.getElementById('std-avg').value) || 90,
-        weeklyGain: Number(document.getElementById('std-gain').value) || 150
-      };
-      document.getElementById('target-panel').classList.add('hidden');
-      persist(); showToast('Đã lưu tiêu chuẩn đánh giá!', 'success');
-    };
-
     function renderStats() {
-      const span = statsPeriod === 'week' ? 7 : 30;
-      const end = new Date(); end.setHours(23, 59, 59, 999); end.setDate(end.getDate() + statsOffset * span);
-      const start = new Date(end); start.setDate(end.getDate() - (span - 1)); start.setHours(0, 0, 0, 0);
-      document.getElementById('stat-title').textContent = `${statsPeriod === 'week' ? 'Tuần' : 'Tháng'} (${span} ngày)`;
-      document.getElementById('stat-range').textContent = `${start.toLocaleDateString('vi-VN')} - ${end.toLocaleDateString('vi-VN')}`;
-      document.getElementById('stat-next-btn').style.opacity = statsOffset === 0 ? '0.4' : '1';
+      document.getElementById('tgt-milk').value = state.targets.dailyMilkMl;
+      document.getElementById('tgt-feeds').value = state.targets.dailyFeeds;
+      document.getElementById('tgt-avg').value = state.targets.avgPerFeedMl;
+
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - (statsPeriod === 'week' ? 6 : 29));
+      start.setHours(0, 0, 0, 0);
 
       const pf = state.feedings.filter(f => { const d = new Date(f.startTime); return d >= start && d <= end; });
-      const days = new Set(pf.map(f => f.startTime.split('T')[0])).size || 1;
-      const sumMl = pf.reduce((s, f) => s + f.consumedMl, 0);
-      const items = [
-        { t: 'Sữa TB / ngày', a: Math.round(sumMl / days), g: state.standards.dailyMilk, u: 'ml' },
-        { t: 'Số cữ TB / ngày', a: Number((pf.length / days).toFixed(1)), g: state.standards.dailyFeeds, u: 'cữ' },
-        { t: 'TB ml / cữ', a: pf.length ? Math.round(sumMl / pf.length) : 0, g: state.standards.avgFeed, u: 'ml' },
-        { t: 'Tăng cân kỳ', a: 180, g: statsPeriod === 'week' ? state.standards.weeklyGain : Math.round(state.standards.weeklyGain * 4.3), u: 'g' }
-      ];
-      document.getElementById('stat-cards').innerHTML = items.map(m => {
-        const ok = m.a >= m.g;
-        return `
-          <div class="rounded-2xl p-4 border-2 ${ok ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'}">
-            <div class="flex justify-between items-center mb-1">
-              <span class="text-xs font-extrabold">${m.t}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white ${ok ? 'bg-emerald-500' : 'bg-rose-500'}">${ok ? 'ĐẠT (XANH)' : 'THẤP (ĐỎ)'}</span>
-            </div>
-            <div class="flex items-baseline justify-between">
-              <span class="font-display font-extrabold text-2xl">${m.a} <span class="text-xs">${m.u}</span></span>
-              <span class="text-[11px] font-bold opacity-75">Chuẩn: ${m.g} ${m.u}</span>
-            </div>
-          </div>`;
-      }).join('');
+      const days = new Set(pf.map(f => getLocalDateKey(f.startTime))).size || 1;
+      const totalMilk = pf.reduce((a, b) => a + b.consumedMl, 0);
+      const avgMilkDay = Math.round(totalMilk / days);
+      const avgFeedsDay = +(pf.length / days).toFixed(1);
+      const avgPerFeed = pf.length ? Math.round(totalMilk / pf.length) : 0;
 
-      const fm = {};
-      pf.forEach(f => { const k = f.feeder || 'Khác'; if (!fm[k]) fm[k] = { c: 0, ml: 0 }; fm[k].c++; fm[k].ml += f.consumedMl; });
-      document.getElementById('feeder-stats').innerHTML = Object.entries(fm).map(([k, v]) =>
-        `<span class="px-3 py-1.5 rounded-xl bg-baby-soft border border-baby-border text-xs font-bold"><strong class="text-baby-highlight">${k}:</strong> ${v.c} cữ (${v.ml} ml)</span>`
-      ).join('') || `<span class="text-xs text-baby-muted">Chưa có dữ liệu.</span>`;
+      const card = (title, val, target, unit) => {
+        const ok = val >= target;
+        return `
+          <div class="rounded-2xl p-3.5 border-2 ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}">
+            <div class="text-xs font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">${title}</div>
+            <div class="font-display font-extrabold text-2xl ${ok ? 'text-emerald-600' : 'text-rose-600'} my-0.5">${val} <span class="text-xs">${unit}</span></div>
+            <div class="text-[11px] font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✅ Đạt chuẩn' : '⚠️ Thấp hơn chuẩn'} (Mục tiêu: ${target} ${unit})</div>
+          </div>`;
+      };
+
+      document.getElementById('stats-grid').innerHTML =
+        card('TB Sữa / ngày', avgMilkDay, state.targets.dailyMilkMl, 'ml') +
+        card('TB Số cữ / ngày', avgFeedsDay, state.targets.dailyFeeds, 'cữ') +
+        card('TB ml / cữ', avgPerFeed, state.targets.avgPerFeedMl, 'ml');
+
+      const feeders = {};
+      pf.forEach(f => {
+        if (!feeders[f.feeder]) feeders[f.feeder] = { count: 0, ml: 0 };
+        feeders[f.feeder].count++;
+        feeders[f.feeder].ml += f.consumedMl;
+      });
+      const fList = Object.entries(feeders).sort((a, b) => b[1].ml - a[1].ml);
+      document.getElementById('feeder-stats-list').innerHTML = fList.length
+        ? fList.map(([name, st]) => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-baby-soft border border-baby-border text-xs font-bold">
+              <span>${name}</span>
+              <span class="text-baby-highlight">${st.count} cữ • ${st.ml} ml</span>
+            </div>`).join('')
+        : `<div class="text-xs text-baby-muted font-semibold text-center py-3">Chưa có dữ liệu trong khoảng thời gian này.</div>`;
     }
 
-    // Boot
-    document.getElementById('w-date').value = new Date().toISOString().split('T')[0];
-    initCloud();
-    setInterval(updateTimers, 1000);
-    lucide.createIcons();
+    // Init
+    document.getElementById('in-w-date').value = getLocalDateKey(new Date());
+    setChartRange(7);
+    switchTab('feeding');
+    renderAll();
+    setInterval(updateTimersUI, 1000);
+    initFirebase();
   </script>
 </body>
 </html>
