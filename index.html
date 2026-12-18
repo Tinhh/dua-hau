@@ -1318,27 +1318,67 @@
 
       const rows = [], prev = [];
       const n = chartRangeDays;
-      for (let i = n - 1; i >= 0; i--) {
-        const d = new Date(); d.setDate(d.getDate() - i);
-        const k = getLocalDateKey(d);
-        const fl = feedMap[k] || [], pl = pumpMap[k] || [];
-        rows.push({
-          label: d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }),
-          full: fmtDateVN(k),
-          milk: fl.reduce((a, b) => a + b.consumedMl, 0),
-          pump: pl.reduce((a, b) => a + b.amountMl, 0),
-          feeds: fl.length,
-          weight: getW(k)
-        });
-        const pd = new Date(); pd.setDate(pd.getDate() - i - n);
-        const pk = getLocalDateKey(pd);
-        const pfl = feedMap[pk] || [], ppl = pumpMap[pk] || [];
-        prev.push({
-          milk: pfl.reduce((a, b) => a + b.consumedMl, 0),
-          pump: ppl.reduce((a, b) => a + b.amountMl, 0),
-          feeds: pfl.length,
-          weight: getW(pk)
-        });
+
+      if (n === 1) {
+        // Khi chọn 1 ngày: phân mốc theo giờ (00:00 -> 23:00)
+        const todayKey = getLocalDateKey(new Date());
+        const yestDate = new Date(); yestDate.setDate(yestDate.getDate() - 1);
+        const yestKey = getLocalDateKey(yestDate);
+
+        const tFeedsAll = feedMap[todayKey] || [];
+        const pFeedsAll = feedMap[yestKey] || [];
+        const tPumpsAll = pumpMap[todayKey] || [];
+        const pPumpsAll = pumpMap[yestKey] || [];
+
+        const todayW = getW(todayKey);
+        const yestW = getW(yestKey);
+
+        for (let h = 0; h < 24; h++) {
+          const hLabel = `${String(h).padStart(2, '0')}:00`;
+          const fl = tFeedsAll.filter(f => new Date(f.startTime).getHours() === h);
+          const pl = tPumpsAll.filter(p => new Date(p.startTime).getHours() === h);
+          rows.push({
+            label: hLabel,
+            full: `${fmtDateVN(todayKey)} ${hLabel}`,
+            milk: fl.reduce((a, b) => a + b.consumedMl, 0),
+            pump: pl.reduce((a, b) => a + b.amountMl, 0),
+            feeds: fl.length,
+            weight: todayW
+          });
+
+          const pfl = pFeedsAll.filter(f => new Date(f.startTime).getHours() === h);
+          const ppl = pPumpsAll.filter(p => new Date(p.startTime).getHours() === h);
+          prev.push({
+            milk: pfl.reduce((a, b) => a + b.consumedMl, 0),
+            pump: ppl.reduce((a, b) => a + b.amountMl, 0),
+            feeds: pfl.length,
+            weight: yestW
+          });
+        }
+      } else {
+        // Từ 7 ngày trở lên: giữ nguyên trục X theo ngày
+        for (let i = n - 1; i >= 0; i--) {
+          const d = new Date(); d.setDate(d.getDate() - i);
+          const k = getLocalDateKey(d);
+          const fl = feedMap[k] || [], pl = pumpMap[k] || [];
+          rows.push({
+            label: d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }),
+            full: fmtDateVN(k),
+            milk: fl.reduce((a, b) => a + b.consumedMl, 0),
+            pump: pl.reduce((a, b) => a + b.amountMl, 0),
+            feeds: fl.length,
+            weight: getW(k)
+          });
+          const pd = new Date(); pd.setDate(pd.getDate() - i - n);
+          const pk = getLocalDateKey(pd);
+          const pfl = feedMap[pk] || [], ppl = pumpMap[pk] || [];
+          prev.push({
+            milk: pfl.reduce((a, b) => a + b.consumedMl, 0),
+            pump: ppl.reduce((a, b) => a + b.amountMl, 0),
+            feeds: pfl.length,
+            weight: getW(pk)
+          });
+        }
       }
 
       const datasets = [];
@@ -1364,24 +1404,32 @@
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           scales: {
-            x: { ticks: { maxTicksLimit: 8, font: { size: 10, weight: 'bold' } }, grid: { display: false } },
+            x: { ticks: { maxTicksLimit: n === 1 ? 12 : 8, font: { size: 10, weight: 'bold' } }, grid: { display: false } },
             y: { beginAtZero: true, position: 'left', ticks: { font: { size: 10 } } },
             y1: { beginAtZero: true, position: 'right', display: showFeeds || showWeight, grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } }
           },
           plugins: {
-            legend: { display: false }
+            legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+            tooltip: {
+              callbacks: {
+                title: (items) => rows[items[0]?.dataIndex]?.full || items[0]?.label || ''
+              }
+            }
           }
         }
       });
 
-      document.getElementById('analytics-table-body').innerHTML = [...rows].reverse().map(r => `
-        <tr class="hover:bg-baby-soft/40">
-          <td class="p-2.5 font-bold text-baby-text">${r.full}</td>
-          <td class="p-2.5 text-right font-extrabold text-baby-highlight">${r.milk} ml</td>
-          <td class="p-2.5 text-right font-extrabold text-sky-600">${r.pump} ml</td>
-          <td class="p-2.5 text-right font-bold">${r.feeds}</td>
-          <td class="p-2.5 text-right font-bold text-emerald-600">${r.weight !== null ? r.weight.toFixed(2) + ' kg' : '-'}</td>
-        </tr>`).join('');
+      const tbody = document.getElementById('analytics-table-body');
+      if (tbody) {
+        tbody.innerHTML = [...rows].reverse().map(r => `
+          <tr>
+            <td class="p-2.5 font-bold text-baby-text">${r.full}</td>
+            <td class="p-2.5 text-right font-bold text-baby-highlight">${r.milk} ml</td>
+            <td class="p-2.5 text-right font-bold text-sky-600">${r.pump} ml</td>
+            <td class="p-2.5 text-right font-bold text-purple-600">${r.feeds}</td>
+            <td class="p-2.5 text-right font-bold text-emerald-600">${r.weight !== null ? r.weight.toFixed(2) + ' kg' : '-'}</td>
+          </tr>`).join('');
+      }
     };
 
     function renderStats() {
@@ -1389,14 +1437,13 @@
       document.getElementById('tgt-feeds').value = state.targets.dailyFeeds;
       document.getElementById('tgt-avg').value = state.targets.avgPerFeedMl;
 
-      const end = new Date();
-      const start = new Date();
-      start.setDate(end.getDate() - (statsPeriod === 'week' ? 6 : 29));
-      start.setHours(0, 0, 0, 0);
+      const days = statsPeriod === 'week' ? 7 : 30;
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - days + 1);
+      cutoff.setHours(0, 0, 0, 0);
 
-      const pf = state.feedings.filter(f => { const d = new Date(f.startTime); return d >= start && d <= end; });
-      const days = new Set(pf.map(f => getLocalDateKey(f.startTime))).size || 1;
-      const totalMilk = pf.reduce((a, b) => a + b.consumedMl, 0);
+      const pf = state.feedings.filter(f => new Date(f.startTime) >= cutoff);
+      const totalMilk = pf.reduce((s, f) => s + (Number(f.consumedMl) || 0), 0);
       const avgMilkDay = Math.round(totalMilk / days);
       const avgFeedsDay = +(pf.length / days).toFixed(1);
       const avgPerFeed = pf.length ? Math.round(totalMilk / pf.length) : 0;
@@ -1404,7 +1451,7 @@
       const card = (title, val, target, unit) => {
         const ok = val >= target;
         return `
-          <div class="rounded-2xl p-3.5 border-2 ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}">
+          <div class="rounded-2xl p-3.5 border ${ok ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}">
             <div class="text-xs font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">${title}</div>
             <div class="font-display font-extrabold text-2xl ${ok ? 'text-emerald-600' : 'text-rose-600'} my-0.5">${val} <span class="text-xs">${unit}</span></div>
             <div class="text-[11px] font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✅ Đạt chuẩn' : '⚠️ Thấp hơn chuẩn'} (Mục tiêu: ${target} ${unit})</div>
