@@ -203,6 +203,17 @@
           </button>
           <p class="text-xs font-semibold text-baby-muted mt-3">Bấm nút xanh để bấm giờ • Bấm nút hồng để lưu số ml hút được</p>
         </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl p-3 bg-indigo-50 border border-indigo-200">
+            <div class="text-[11px] font-bold text-indigo-600 mb-0.5">Ngực trái / HQ</div>
+            <div id="pump-left-today" class="font-display font-extrabold text-lg text-indigo-600">0</div>
+          </div>
+          <div class="rounded-2xl p-3 bg-amber-50 border border-amber-200">
+            <div class="text-[11px] font-bold text-amber-700 mb-0.5">Ngực phải / HQ</div>
+            <div id="pump-right-today" class="font-display font-extrabold text-lg text-amber-700">0</div>
+          </div>
+        </div>
       </div>
 
       <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-3">
@@ -274,6 +285,12 @@
           <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-600 border border-sky-200 cursor-pointer">
             <input type="checkbox" id="chk-pump" checked onchange="renderChart()" class="accent-sky-500" /> Mẹ hút (ml)
           </label>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200 cursor-pointer">
+            <input type="checkbox" id="chk-pump-left" onchange="renderChart()" class="accent-indigo-500" /> Ngực trái (ml)
+          </label>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="chk-pump-right" onchange="renderChart()" class="accent-amber-500" /> Ngực phải (ml)
+          </label>
           <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-600 border border-purple-200 cursor-pointer">
             <input type="checkbox" id="chk-feeds" onchange="renderChart()" class="accent-purple-500" /> Số cữ
           </label>
@@ -318,6 +335,11 @@
           </div>
         </div>
         <div id="stats-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+        <h3 class="font-display font-extrabold text-sm text-baby-text">💧 Hút Sữa Theo Từng Bên</h3>
+        <div id="pump-side-stats" class="space-y-2.5"></div>
       </div>
 
       <div class="unicorn-card rounded-3xl p-4 sm:p-5 space-y-3">
@@ -470,10 +492,17 @@
         <button onclick="closeModal('modal-finish-pump')" class="p-1.5 rounded-full bg-sky-50 text-sky-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="confirmFinishPump(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-extrabold text-baby-muted mb-1">Số sữa mẹ hút được (ml)</label>
-          <input type="number" id="m-pumped-ml" value="100" min="5" max="1000" required class="w-full px-4 py-3 rounded-2xl bg-sky-50 border-2 border-sky-300 font-display font-extrabold text-2xl text-center text-sky-600" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="m-pumped-left" class="block text-xs font-extrabold text-indigo-600 mb-1">Ngực trái (ml)</label>
+            <input type="number" inputmode="numeric" id="m-pumped-left" min="0" max="500" placeholder="0" oninput="updatePumpTotal('m-pumped-left', 'm-pumped-right', 'm-pumped-total')" class="w-full px-3 py-3 rounded-2xl bg-indigo-50 border-2 border-indigo-300 font-display font-extrabold text-2xl text-center text-indigo-600" />
+          </div>
+          <div>
+            <label for="m-pumped-right" class="block text-xs font-extrabold text-amber-700 mb-1">Ngực phải (ml)</label>
+            <input type="number" inputmode="numeric" id="m-pumped-right" min="0" max="500" placeholder="0" oninput="updatePumpTotal('m-pumped-left', 'm-pumped-right', 'm-pumped-total')" class="w-full px-3 py-3 rounded-2xl bg-amber-50 border-2 border-amber-300 font-display font-extrabold text-2xl text-center text-amber-700" />
+          </div>
         </div>
+        <div class="text-sm font-extrabold text-sky-600 text-center bg-sky-50 rounded-xl py-2">Tổng: <span id="m-pumped-total">0</span> ml</div>
         <div class="flex gap-2">
           <button type="button" onclick="cancelActivePump()" class="px-4 py-3 rounded-2xl bg-rose-50 text-rose-500 font-extrabold text-xs">Hủy</button>
           <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-sky-500 text-white font-extrabold text-base shadow-md">Lưu Kết Quả</button>
@@ -599,12 +628,25 @@
       </div>
       <form onsubmit="saveEditPump(event)" class="space-y-3">
         <input type="hidden" id="ep-id" />
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
+        <div id="ep-sides" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="ep-left" class="block text-xs font-extrabold text-indigo-600 mb-1">Ngực trái (ml)</label>
+              <input type="number" inputmode="numeric" id="ep-left" min="0" max="500" placeholder="0" oninput="updatePumpTotal('ep-left', 'ep-right', 'ep-total')" class="w-full px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 font-extrabold text-center text-indigo-600" />
+            </div>
+            <div>
+              <label for="ep-right" class="block text-xs font-extrabold text-amber-700 mb-1">Ngực phải (ml)</label>
+              <input type="number" inputmode="numeric" id="ep-right" min="0" max="500" placeholder="0" oninput="updatePumpTotal('ep-left', 'ep-right', 'ep-total')" class="w-full px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 font-extrabold text-center text-amber-700" />
+            </div>
+          </div>
+          <div class="text-xs font-extrabold text-sky-600 text-center bg-sky-50 rounded-xl py-1.5">Tổng: <span id="ep-total">0</span> ml</div>
+        </div>
+        <div class="flex gap-2.5">
+          <div id="ep-amount-wrap" class="flex-1 min-w-0">
             <label class="block text-xs font-extrabold text-baby-muted mb-1">Lượng hút (ml)</label>
             <input type="number" id="ep-amount" min="5" max="1000" required class="w-full px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 font-extrabold text-center text-sky-600" />
           </div>
-          <div>
+          <div class="flex-1 min-w-0">
             <label class="block text-xs font-extrabold text-baby-muted mb-1">Thời gian (phút)</label>
             <input type="number" id="ep-duration" min="1" max="120" required class="w-full px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 font-extrabold text-center" />
           </div>
@@ -687,6 +729,11 @@
         if (el) { el.focus(); el.select(); }
       }, 60);
     };
+
+    // Cữ hút mới lưu leftMl/rightMl (amountMl = tổng). Cữ cũ chỉ có amountMl nên không tính vào số liệu từng bên.
+    const hasSides = (p) => typeof p.leftMl === 'number' && typeof p.rightMl === 'number';
+    const sumSide = (list, key) => list.filter(hasSides).reduce((s, p) => s + p[key], 0);
+    const readMl = (id) => Number(document.getElementById(id).value) || 0;
 
     const LS_STATE = 'unicorn_baby_state_v2';
     const LS_FAMILY = 'unicorn_baby_family_code_v2';
@@ -799,9 +846,9 @@
       if (id === 'modal-start-feed') autoSelectInput('m-planned-ml');
       if (id === 'modal-finish-feed') autoSelectInput('m-remaining-ml');
       if (id === 'modal-quick-feed') autoSelectInput('q-planned');
-      if (id === 'modal-finish-pump') autoSelectInput('m-pumped-ml');
+      if (id === 'modal-finish-pump') autoSelectInput('m-pumped-left');
       if (id === 'modal-edit-feed') autoSelectInput('ef-planned');
-      if (id === 'modal-edit-pump') autoSelectInput('ep-amount');
+      if (id === 'modal-edit-pump') autoSelectInput(document.getElementById('ep-left').disabled ? 'ep-amount' : 'ep-left');
       if (id === 'modal-edit-weight') autoSelectInput('ew-kg');
       lucide.createIcons();
     };
@@ -932,13 +979,19 @@
     };
 
     // Pumping actions
+    window.updatePumpTotal = (leftId, rightId, totalId) => {
+      document.getElementById(totalId).textContent = readMl(leftId) + readMl(rightId);
+    };
+
     window.handleMomPumpCircleClick = () => {
       if (!state.activePump) {
         state.activePump = { startTime: new Date().toISOString() };
         persist();
         showToast('Bắt đầu đếm giờ hút sữa!', 'info');
       } else {
-        document.getElementById('m-pumped-ml').value = 100;
+        document.getElementById('m-pumped-left').value = '';
+        document.getElementById('m-pumped-right').value = '';
+        window.updatePumpTotal('m-pumped-left', 'm-pumped-right', 'm-pumped-total');
         window.openModal('modal-finish-pump');
       }
     };
@@ -946,7 +999,10 @@
     window.confirmFinishPump = (e) => {
       e.preventDefault();
       if (!state.activePump) return;
-      const amt = Number(document.getElementById('m-pumped-ml').value) || 0;
+      const leftMl = readMl('m-pumped-left');
+      const rightMl = readMl('m-pumped-right');
+      const amt = leftMl + rightMl;
+      if (amt <= 0) { showToast('Nhập số ml của ít nhất một bên nhé!', 'error'); return; }
       const st = new Date(state.activePump.startTime);
       const dur = Math.max(1, Math.round((Date.now() - st.getTime()) / 60000));
       state.pumps.unshift({
@@ -954,12 +1010,14 @@
         startTime: st.toISOString(),
         endTime: new Date().toISOString(),
         durationMin: dur,
-        amountMl: amt
+        amountMl: amt,
+        leftMl,
+        rightMl
       });
       state.activePump = null;
       closeModal('modal-finish-pump');
       persist();
-      showToast(`Đã lưu cữ hút sữa: ${amt} ml!`, 'success');
+      showToast(`Đã lưu: Trái ${leftMl} + Phải ${rightMl} = ${amt} ml!`, 'success');
     };
 
     window.cancelActivePump = () => {
@@ -1055,7 +1113,16 @@
       const p = (state.pumps || []).find(x => x.id === id);
       if (!p) return;
       document.getElementById('ep-id').value = p.id;
+      const split = hasSides(p);
       document.getElementById('ep-amount').value = p.amountMl;
+      document.getElementById('ep-left').value = split ? p.leftMl : '';
+      document.getElementById('ep-right').value = split ? p.rightMl : '';
+      window.updatePumpTotal('ep-left', 'ep-right', 'ep-total');
+      document.getElementById('ep-sides').classList.toggle('hidden', !split);
+      document.getElementById('ep-amount-wrap').classList.toggle('hidden', split);
+      document.getElementById('ep-left').disabled = !split;
+      document.getElementById('ep-right').disabled = !split;
+      document.getElementById('ep-amount').disabled = split;
       document.getElementById('ep-duration').value = p.durationMin || 20;
       document.getElementById('ep-time').value = toLocalDT(new Date(p.startTime));
       window.openModal('modal-edit-pump');
@@ -1064,16 +1131,20 @@
     window.saveEditPump = (e) => {
       e.preventDefault();
       const id = document.getElementById('ep-id').value;
-      const amountMl = Number(document.getElementById('ep-amount').value) || 0;
       const dur = Number(document.getElementById('ep-duration').value) || 20;
       const st = new Date(document.getElementById('ep-time').value);
       const idx = (state.pumps || []).findIndex(x => x.id === id);
+      const sides = idx !== -1 && hasSides(state.pumps[idx])
+        ? { leftMl: readMl('ep-left'), rightMl: readMl('ep-right') }
+        : {};
+      const amountMl = hasSides(sides) ? sides.leftMl + sides.rightMl : readMl('ep-amount');
+      if (amountMl <= 0) { showToast('Nhập số ml của ít nhất một bên nhé!', 'error'); return; }
       if (idx !== -1) {
         state.pumps[idx] = {
           ...state.pumps[idx],
           startTime: st.toISOString(),
           endTime: new Date(st.getTime() + dur * 60000).toISOString(),
-          durationMin: dur, amountMl
+          durationMin: dur, amountMl, ...sides
         };
         state.pumps.sort((a, b) => b.startTime.localeCompare(a.startTime));
       }
@@ -1163,6 +1234,9 @@
       document.getElementById('kpi-feeds').innerHTML = cmpHtml(tFeeds.length, yFeeds.length, 'cữ');
       document.getElementById('kpi-pump').innerHTML = cmpHtml(tPumpMl, yPumpMl, 'ml');
       document.getElementById('pump-today-summary').innerHTML = cmpHtml(tPumpMl, yPumpMl, 'ml');
+      const sideHtml = (key) => cmpHtml(sumSide(tPumps, key), yPumps.some(hasSides) ? sumSide(yPumps, key) : '--', 'ml');
+      document.getElementById('pump-left-today').innerHTML = sideHtml('leftMl');
+      document.getElementById('pump-right-today').innerHTML = sideHtml('rightMl');
 
       updateTimersUI();
       renderFeedingList();
@@ -1260,6 +1334,7 @@
               </div>
               <div>
                 <div class="font-extrabold text-sm text-baby-text">Mẹ hút được ${p.amountMl} ml</div>
+                ${hasSides(p) ? `<div class="text-xs font-extrabold"><span class="text-indigo-600">Trái ${p.leftMl}</span> <span class="text-baby-muted">•</span> <span class="text-amber-700">Phải ${p.rightMl}</span></div>` : ''}
                 <div class="text-[11px] font-semibold text-baby-muted">📅 ${d.toLocaleDateString('vi-VN')} • ⏰ ${d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} (${p.durationMin} phút)</div>
               </div>
             </div>
@@ -1303,6 +1378,8 @@
       const comparePrev = document.getElementById('chk-compare-prev').checked;
       const showMilk = document.getElementById('chk-milk').checked;
       const showPump = document.getElementById('chk-pump').checked;
+      const showLeft = document.getElementById('chk-pump-left').checked;
+      const showRight = document.getElementById('chk-pump-right').checked;
       const showFeeds = document.getElementById('chk-feeds').checked;
       const showWeight = document.getElementById('chk-weight').checked;
 
@@ -1315,6 +1392,13 @@
       const feedMap = {}, pumpMap = {};
       state.feedings.forEach(f => { const k = getLocalDateKey(f.startTime); if (!feedMap[k]) feedMap[k] = []; feedMap[k].push(f); });
       (state.pumps || []).forEach(p => { const k = getLocalDateKey(p.startTime); if (!pumpMap[k]) pumpMap[k] = []; pumpMap[k].push(p); });
+
+      // Trước ngày đầu tiên có số liệu từng bên thì để trống, không vẽ thành 0
+      const firstSplitKey = Object.keys(pumpMap).filter(k => pumpMap[k].some(hasSides)).sort()[0];
+      const sidesOf = (list, k) => {
+        const on = !!firstSplitKey && k >= firstSplitKey;
+        return { left: on ? sumSide(list, 'leftMl') : null, right: on ? sumSide(list, 'rightMl') : null, split: list.some(hasSides) };
+      };
 
       const rows = [], prev = [];
       const n = chartRangeDays;
@@ -1342,6 +1426,7 @@
             full: `${fmtDateVN(todayKey)} ${hLabel}`,
             milk: fl.reduce((a, b) => a + b.consumedMl, 0),
             pump: pl.reduce((a, b) => a + b.amountMl, 0),
+            ...sidesOf(pl, todayKey),
             feeds: fl.length,
             weight: todayW
           });
@@ -1351,6 +1436,7 @@
           prev.push({
             milk: pfl.reduce((a, b) => a + b.consumedMl, 0),
             pump: ppl.reduce((a, b) => a + b.amountMl, 0),
+            ...sidesOf(ppl, yestKey),
             feeds: pfl.length,
             weight: yestW
           });
@@ -1366,6 +1452,7 @@
             full: fmtDateVN(k),
             milk: fl.reduce((a, b) => a + b.consumedMl, 0),
             pump: pl.reduce((a, b) => a + b.amountMl, 0),
+            ...sidesOf(pl, k),
             feeds: fl.length,
             weight: getW(k)
           });
@@ -1375,6 +1462,7 @@
           prev.push({
             milk: pfl.reduce((a, b) => a + b.consumedMl, 0),
             pump: ppl.reduce((a, b) => a + b.amountMl, 0),
+            ...sidesOf(ppl, pk),
             feeds: pfl.length,
             weight: getW(pk)
           });
@@ -1392,6 +1480,8 @@
 
       if (showMilk) addDS('Sữa bé (ml)', rows.map(r => r.milk), prev.map(r => r.milk), '#FB6F92');
       if (showPump) addDS('Mẹ hút (ml)', rows.map(r => r.pump), prev.map(r => r.pump), '#0EA5E9');
+      if (showLeft) addDS('Ngực trái (ml)', rows.map(r => r.left), prev.map(r => r.left), '#6366F1');
+      if (showRight) addDS('Ngực phải (ml)', rows.map(r => r.right), prev.map(r => r.right), '#D97706');
       if (showFeeds) addDS('Số cữ', rows.map(r => r.feeds), prev.map(r => r.feeds), '#9333EA', 'y1');
       if (showWeight) addDS('Cân nặng (kg)', rows.map(r => r.weight), prev.map(r => r.weight), '#10B981', 'y1');
 
@@ -1425,7 +1515,7 @@
           <tr>
             <td class="p-2.5 font-bold text-baby-text">${r.full}</td>
             <td class="p-2.5 text-right font-bold text-baby-highlight">${r.milk} ml</td>
-            <td class="p-2.5 text-right font-bold text-sky-600">${r.pump} ml</td>
+            <td class="p-2.5 text-right font-bold text-sky-600">${r.pump} ml${r.split ? `<div class="text-[10px] whitespace-nowrap"><span class="text-indigo-600">T ${r.left}</span> • <span class="text-amber-700">P ${r.right}</span></div>` : ''}</td>
             <td class="p-2.5 text-right font-bold text-purple-600">${r.feeds}</td>
             <td class="p-2.5 text-right font-bold text-emerald-600">${r.weight !== null ? r.weight.toFixed(2) + ' kg' : '-'}</td>
           </tr>`).join('');
@@ -1462,6 +1552,26 @@
         card('TB Sữa / ngày', avgMilkDay, state.targets.dailyMilkMl, 'ml') +
         card('TB Số cữ / ngày', avgFeedsDay, state.targets.dailyFeeds, 'cữ') +
         card('TB ml / cữ', avgPerFeed, state.targets.avgPerFeedMl, 'ml');
+
+      const pp = (state.pumps || []).filter(p => new Date(p.startTime) >= cutoff);
+      const sp = pp.filter(hasSides);
+      const lSum = sumSide(sp, 'leftMl'), rSum = sumSide(sp, 'rightMl');
+      const sideCard = (title, key, sum, box, text) => {
+        const times = sp.filter(p => p[key] > 0).length;
+        return `
+          <div class="rounded-2xl p-3 border ${box}">
+            <div class="text-xs font-bold ${text}">${title}</div>
+            <div class="font-display font-extrabold text-2xl ${text} my-0.5">${sum} <span class="text-xs">ml</span></div>
+            <div class="text-[11px] font-bold ${text}">${Math.round(sum / (lSum + rSum) * 100)}% tổng • TB ${times ? Math.round(sum / times) : 0} ml/lần</div>
+          </div>`;
+      };
+      const oldCount = pp.length - sp.length;
+      document.getElementById('pump-side-stats').innerHTML = (sp.length
+        ? `<div class="grid grid-cols-2 gap-2.5">${
+            sideCard('Ngực trái', 'leftMl', lSum, 'bg-indigo-50 border-indigo-200', 'text-indigo-600') +
+            sideCard('Ngực phải', 'rightMl', rSum, 'bg-amber-50 border-amber-200', 'text-amber-700')}</div>`
+        : `<div class="text-xs text-baby-muted font-semibold text-center py-3">Chưa có cữ hút nào ghi riêng từng bên.</div>`)
+        + (sp.length && oldCount ? `<div class="text-[11px] text-baby-muted font-semibold text-center">Không tính ${oldCount} cữ cũ chưa ghi riêng từng bên.</div>` : '');
 
       const feeders = {};
       pf.forEach(f => {
